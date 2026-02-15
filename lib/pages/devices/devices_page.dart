@@ -1,42 +1,423 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:uyfi_network_intelligence/helpers/constants.dart';
+import 'package:uyfi_network_intelligence/providers/providers.dart';
+import 'package:uyfi_network_intelligence/theme/theme.dart';
+import 'package:uyfi_network_intelligence/widgets/widgets.dart';
+import 'package:uyfi_network_intelligence/pages/devices/widgets/device_form.dart';
+import 'package:uyfi_network_intelligence/pages/devices/widgets/device_pluto_grid.dart';
+import 'package:uyfi_network_intelligence/pages/devices/widgets/device_mobile_card.dart';
 
-/// Devices Page - Gestión de dispositivos CPE
-/// Placeholder temporal - se implementará en Fase 8
-class DevicesPage extends StatelessWidget {
+class DevicesPage extends StatefulWidget {
   const DevicesPage({super.key});
 
   @override
+  State<DevicesPage> createState() => _DevicesPageState();
+}
+
+class _DevicesPageState extends State<DevicesPage> {
+  // Mobile filters
+  String _selectedStatusFilter =
+      'all'; // all | online | offline | degraded | suspended
+  String _selectedTypeFilter = 'all'; // all | residential | business
+
+  @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<AppTheme>()!;
+    final deviceProvider = context.watch<DeviceProvider>();
+    final analyticsProvider = context.watch<AnalyticsProvider>();
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth <= mobileSize;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Gestión de Dispositivos'),
-        backgroundColor: const Color(0xFF1E3A8A),
+      backgroundColor: theme.background,
+      body: Column(
+        children: [
+          // KPIs Section
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Wrap(
+              spacing: 16,
+              runSpacing: 16,
+              children: [
+                KPICard(
+                  title: 'Total Dispositivos',
+                  value: deviceProvider.totalDevices.toString(),
+                  icon: Icons.devices,
+                  color: theme.primary,
+                ),
+                KPICard(
+                  title: 'Online',
+                  value: deviceProvider.onlineDevices.toString(),
+                  icon: Icons.check_circle,
+                  color: theme.success,
+                  subtitle:
+                      '${((deviceProvider.onlineDevices / deviceProvider.totalDevices) * 100).toStringAsFixed(1)}%',
+                ),
+                KPICard(
+                  title: 'Offline',
+                  value: deviceProvider.offlineDevices.toString(),
+                  icon: Icons.cancel,
+                  color: theme.error,
+                  subtitle:
+                      '${((deviceProvider.offlineDevices / deviceProvider.totalDevices) * 100).toStringAsFixed(1)}%',
+                ),
+                KPICard(
+                  title: 'Health Score',
+                  value:
+                      '${(analyticsProvider.currentMetrics?.networkHealthScore ?? 0).toStringAsFixed(1)}%',
+                  icon: Icons.favorite,
+                  color: _getHealthColor(
+                      (analyticsProvider.currentMetrics?.networkHealthScore ??
+                          0),
+                      theme),
+                ),
+              ],
+            ),
+          ),
+
+          // Action Bar
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            child: Row(
+              children: [
+                // Add Device Button
+                ElevatedButton.icon(
+                  onPressed: () => _showAddDeviceDialog(context),
+                  icon: const Icon(Icons.add_circle_outline),
+                  label: const Text('Agregar Dispositivo'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+
+                // Export CSV Button
+                OutlinedButton.icon(
+                  onPressed: () => _handleExportCSV(context),
+                  icon: const Icon(Icons.download_outlined),
+                  label: const Text('Exportar CSV'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: theme.primary,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 16),
+                    side: BorderSide(color: theme.primary),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+
+                const Spacer(),
+
+                // Bulk Actions (Desktop only)
+                if (!isMobile) ...[
+                  OutlinedButton.icon(
+                    onPressed: () => _handleBulkSuspend(context),
+                    icon: const Icon(Icons.block, size: 18),
+                    label: const Text('Suspender Seleccionados'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: theme.neutral,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 16),
+                      side: BorderSide(color: theme.neutral),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => _handleBulkReboot(context),
+                    icon: const Icon(Icons.refresh, size: 18),
+                    label: const Text('Reiniciar Seleccionados'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: theme.secondary,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 16),
+                      side: BorderSide(color: theme.secondary),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+
+          // Mobile Filters
+          if (isMobile)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: Row(
+                children: [
+                  // Status Filter
+                  Expanded(
+                    child: _buildMobileFilterDropdown(
+                      label: 'Estado',
+                      value: _selectedStatusFilter,
+                      items: const [
+                        DropdownMenuItem(value: 'all', child: Text('Todos')),
+                        DropdownMenuItem(
+                            value: 'online', child: Text('Online')),
+                        DropdownMenuItem(
+                            value: 'offline', child: Text('Offline')),
+                        DropdownMenuItem(
+                            value: 'degraded', child: Text('Degradado')),
+                        DropdownMenuItem(
+                            value: 'suspended', child: Text('Suspendido')),
+                      ],
+                      onChanged: (value) {
+                        setState(() {
+                          _selectedStatusFilter = value!;
+                        });
+                      },
+                      theme: theme,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+
+                  // Type Filter
+                  Expanded(
+                    child: _buildMobileFilterDropdown(
+                      label: 'Tipo',
+                      value: _selectedTypeFilter,
+                      items: const [
+                        DropdownMenuItem(value: 'all', child: Text('Todos')),
+                        DropdownMenuItem(
+                            value: 'residential', child: Text('Residencial')),
+                        DropdownMenuItem(
+                            value: 'business', child: Text('Empresarial')),
+                      ],
+                      onChanged: (value) {
+                        setState(() {
+                          _selectedTypeFilter = value!;
+                        });
+                      },
+                      theme: theme,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          // Device List/Grid
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+              child:
+                  isMobile ? _buildMobileCardList() : const DevicePlutoGrid(),
+            ),
+          ),
+        ],
       ),
-      body: const Center(
+    );
+  }
+
+  Widget _buildMobileCardList() {
+    final deviceProvider = context.watch<DeviceProvider>();
+
+    // Apply filters
+    var filteredDevices = deviceProvider.devices;
+
+    if (_selectedStatusFilter != 'all') {
+      filteredDevices = filteredDevices
+          .where(
+              (device) => device.status.toLowerCase() == _selectedStatusFilter)
+          .toList();
+    }
+
+    if (_selectedTypeFilter != 'all') {
+      filteredDevices = filteredDevices
+          .where((device) => device.type == _selectedTypeFilter)
+          .toList();
+    }
+
+    if (filteredDevices.isEmpty) {
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              Icons.router_outlined,
-              size: 100,
-              color: Color(0xFF1E3A8A),
+              Icons.devices_other,
+              size: 64,
+              color: Theme.of(context).extension<AppTheme>()!.textDisabled,
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 16),
             Text(
-              'Device Management',
+              'No hay dispositivos que mostrar',
               style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF0F172A),
+                fontSize: 16,
+                color: Theme.of(context).extension<AppTheme>()!.textSecondary,
               ),
-            ),
-            SizedBox(height: 10),
-            Text(
-              'CRUD de dispositivos con PlutoGrid',
-              style: TextStyle(fontSize: 16, color: Color(0xFF475569)),
             ),
           ],
         ),
+      );
+    }
+
+    return ListView.builder(
+      itemCount: filteredDevices.length,
+      itemBuilder: (context, index) {
+        return DeviceMobileCard(device: filteredDevices[index]);
+      },
+    );
+  }
+
+  Widget _buildMobileFilterDropdown({
+    required String label,
+    required String value,
+    required List<DropdownMenuItem<String>> items,
+    required void Function(String?) onChanged,
+    required AppTheme theme,
+  }) {
+    return DropdownButtonFormField<String>(
+      value: value,
+      items: items,
+      onChanged: onChanged,
+      decoration: InputDecoration(
+        labelText: label,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: theme.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: theme.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: theme.primary, width: 2),
+        ),
+        filled: true,
+        fillColor: theme.surface,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+      isDense: true,
+    );
+  }
+
+  Color _getHealthColor(double health, AppTheme theme) {
+    if (health >= 90) {
+      return theme.success;
+    } else if (health >= 70) {
+      return theme.warning;
+    } else {
+      return theme.error;
+    }
+  }
+
+  void _showAddDeviceDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => const DeviceFormDialog(),
+    );
+  }
+
+  void _handleExportCSV(BuildContext context) {
+    final theme = Theme.of(context).extension<AppTheme>()!;
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: theme.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Row(
+          children: [
+            Icon(Icons.info_outline, color: theme.primary),
+            const SizedBox(width: 12),
+            Text('Exportar CSV', style: TextStyle(color: theme.textPrimary)),
+          ],
+        ),
+        content: Text(
+          'En una aplicación real, esta función exportaría todos los dispositivos a un archivo CSV.\n\nEsta es una demostración sin backend, por lo que la exportación está simulada.',
+          style: TextStyle(color: theme.textSecondary),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.primary,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _handleBulkSuspend(BuildContext context) {
+    final theme = Theme.of(context).extension<AppTheme>()!;
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: theme.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Row(
+          children: [
+            Icon(Icons.info_outline, color: theme.primary),
+            const SizedBox(width: 12),
+            Text('Suspender Seleccionados',
+                style: TextStyle(color: theme.textPrimary)),
+          ],
+        ),
+        content: Text(
+          'Para usar esta función:\n\n1. Selecciona dispositivos haciendo clic en sus checkboxes en la tabla\n2. Haz clic en este botón para suspenderlos todos a la vez\n\nPor ahora, puedes suspender dispositivos individualmente haciendo clic en el botón de suspender en cada fila.',
+          style: TextStyle(color: theme.textSecondary),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.primary,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _handleBulkReboot(BuildContext context) {
+    final theme = Theme.of(context).extension<AppTheme>()!;
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: theme.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Row(
+          children: [
+            Icon(Icons.info_outline, color: theme.primary),
+            const SizedBox(width: 12),
+            Text('Reiniciar Seleccionados',
+                style: TextStyle(color: theme.textPrimary)),
+          ],
+        ),
+        content: Text(
+          'Para usar esta función:\n\n1. Selecciona dispositivos haciendo clic en sus checkboxes en la tabla\n2. Haz clic en este botón para reiniciarlos todos a la vez\n\nPor ahora, puedes reiniciar dispositivos individualmente haciendo clic en el botón de reiniciar en cada fila.',
+          style: TextStyle(color: theme.textSecondary),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.primary,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Entendido'),
+          ),
+        ],
       ),
     );
   }

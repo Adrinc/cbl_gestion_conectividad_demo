@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pluto_grid/pluto_grid.dart';
 import 'package:uyfi_network_intelligence/data/mock_data.dart';
 import 'package:uyfi_network_intelligence/models/models.dart';
 
@@ -6,6 +7,7 @@ import 'package:uyfi_network_intelligence/models/models.dart';
 /// Maneja CRUD, asignación de devices, cambios de plan
 class SubscriberProvider extends ChangeNotifier {
   List<Subscriber> _subscribers = [];
+  List<PlutoRow> subscriberRows = []; // Rows para PlutoGrid
 
   // Filtros
   String _statusFilter = 'all'; // 'all', 'active', 'suspended', 'limited'
@@ -53,15 +55,37 @@ class SubscriberProvider extends ChangeNotifier {
   int get totalBandwidthAllocated =>
       _subscribers.fold(0, (sum, s) => sum + s.bandwidthLimit);
 
+  /// Construir rows para PlutoGrid
+  /// Se llama después de cada cambio en _subscribers
+  void _buildSubscriberRows() {
+    subscriberRows.clear();
+
+    for (Subscriber subscriber in _subscribers) {
+      subscriberRows.add(PlutoRow(cells: {
+        'name': PlutoCell(value: subscriber.name),
+        'email': PlutoCell(value: subscriber.email),
+        'phone': PlutoCell(value: subscriber.phone ?? ''),
+        'servicePlan': PlutoCell(value: subscriber.servicePlan),
+        'deviceCount': PlutoCell(value: subscriber.deviceCount),
+        'bandwidthLimit': PlutoCell(value: subscriber.bandwidthLimit),
+        'accountStatus': PlutoCell(value: subscriber.accountStatus),
+        'actions': PlutoCell(value: 'actions'),
+        '_objeto': PlutoCell(value: subscriber), // Objeto completo oculto
+      }));
+    }
+  }
+
   /// Inicializar provider cargando datos desde MockData
   Future<void> initialize() async {
     _subscribers = List.from(MockData.subscribers);
+    _buildSubscriberRows(); // Construir rows para PlutoGrid
     notifyListeners();
   }
 
   /// Agregar nuevo subscriber
   Future<void> addSubscriber(Subscriber subscriber) async {
     _subscribers.add(subscriber);
+    _buildSubscriberRows(); // Reconstruir rows
     notifyListeners();
   }
 
@@ -70,6 +94,7 @@ class SubscriberProvider extends ChangeNotifier {
     final index = _subscribers.indexWhere((s) => s.id == id);
     if (index != -1) {
       _subscribers[index] = updatedSubscriber;
+      _buildSubscriberRows(); // Reconstruir rows
       notifyListeners();
     }
   }
@@ -77,6 +102,7 @@ class SubscriberProvider extends ChangeNotifier {
   /// Eliminar subscriber
   Future<void> deleteSubscriber(String id) async {
     _subscribers.removeWhere((s) => s.id == id);
+    _buildSubscriberRows(); // Reconstruir rows
     notifyListeners();
   }
 
@@ -88,6 +114,7 @@ class SubscriberProvider extends ChangeNotifier {
         accountStatus: 'suspended',
         notes: notes ?? 'Cuenta suspendida',
       );
+      _buildSubscriberRows(); // Reconstruir rows
       notifyListeners();
     }
   }
@@ -100,6 +127,7 @@ class SubscriberProvider extends ChangeNotifier {
         accountStatus: 'active',
         notes: 'Cuenta reactivada',
       );
+      _buildSubscriberRows(); // Reconstruir rows
       notifyListeners();
     }
   }
@@ -113,6 +141,7 @@ class SubscriberProvider extends ChangeNotifier {
         bandwidthLimit: bandwidthLimit,
         notes: 'Ancho de banda limitado a $bandwidthLimit Mbps',
       );
+      _buildSubscriberRows(); // Reconstruir rows
       notifyListeners();
     }
   }
@@ -127,6 +156,7 @@ class SubscriberProvider extends ChangeNotifier {
         bandwidthLimit: newBandwidthLimit,
         notes: 'Plan actualizado a $newPlan',
       );
+      _buildSubscriberRows(); // Reconstruir rows
       notifyListeners();
     }
   }
@@ -141,6 +171,7 @@ class SubscriberProvider extends ChangeNotifier {
         _subscribers[index] = _subscribers[index].copyWith(
           deviceIds: currentDevices,
         );
+        _buildSubscriberRows(); // Reconstruir rows
         notifyListeners();
       }
     }
@@ -155,6 +186,7 @@ class SubscriberProvider extends ChangeNotifier {
       _subscribers[index] = _subscribers[index].copyWith(
         deviceIds: currentDevices,
       );
+      _buildSubscriberRows(); // Reconstruir rows
       notifyListeners();
     }
   }

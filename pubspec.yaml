@@ -29,6 +29,9 @@ dependencies:
   # Data tables
   pluto_grid: ^8.0.0
   
+  # Charts
+  syncfusion_flutter_charts: ^27.1.58
+  
   # Maps (Network visualization)
   flutter_map: ^7.0.2
   latlong2: ^0.9.1

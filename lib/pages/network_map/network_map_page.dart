@@ -8,7 +8,6 @@ import 'package:uyfi_network_intelligence/pages/network_map/widgets/kpi_panel.da
 import 'package:uyfi_network_intelligence/pages/network_map/widgets/device_detail_panel.dart';
 import 'package:uyfi_network_intelligence/pages/network_map/widgets/map_controls.dart';
 import 'package:uyfi_network_intelligence/pages/network_map/widgets/heatmap_layer.dart';
-import 'package:uyfi_network_intelligence/widgets/widgets.dart';
 
 class NetworkMapPage extends StatefulWidget {
   const NetworkMapPage({super.key});

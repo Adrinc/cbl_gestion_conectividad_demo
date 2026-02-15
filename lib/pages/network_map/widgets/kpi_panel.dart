@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:uyfi_network_intelligence/models/models.dart';
 
 /// Panel KPI flotante para mostrar métricas principales del mapa
 class KPIPanel extends StatelessWidget {
