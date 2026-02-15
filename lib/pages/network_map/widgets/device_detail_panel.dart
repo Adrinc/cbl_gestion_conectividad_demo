@@ -479,17 +479,20 @@ class _DeviceDetailPanelState extends State<DeviceDetailPanel> {
               ),
             ),
             const SizedBox(height: 16),
-            TextField(
-              controller: _bandwidthController,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(
-                labelText: 'Límite (Mbps)',
-                hintText: '0 = Sin límite',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+            SizedBox(
+              width: 280,
+              child: TextField(
+                controller: _bandwidthController,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(
+                  labelText: 'Límite (Mbps)',
+                  hintText: '0 = Sin límite',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  suffixText: 'Mbps',
                 ),
-                suffixText: 'Mbps',
               ),
             ),
           ],

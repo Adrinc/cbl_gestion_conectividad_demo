@@ -139,7 +139,7 @@ class _MyAppState extends State<MyApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: const [Locale('es', 'ES')],
+      supportedLocales: const [Locale('es')],
       theme: ThemeData(
         brightness: Brightness.light,
         dividerColor: Colors.grey,

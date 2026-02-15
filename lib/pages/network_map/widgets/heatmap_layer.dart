@@ -17,10 +17,16 @@ class HeatmapLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final onlineDevices = devices
+        .where((device) => device.status.toLowerCase() == 'online')
+        .toList();
+
+    if (onlineDevices.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return CircleLayer(
-      circles: devices
-          .where((device) => device.status.toLowerCase() == 'online')
-          .map((device) {
+      circles: onlineDevices.map((device) {
         // Calcular intensidad basada en consumo total (download + upload)
         final totalBandwidth = device.downloadSpeed + device.uploadSpeed;
         final intensity = (totalBandwidth / maxBandwidth).clamp(0.0, 1.0);

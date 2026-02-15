@@ -23,7 +23,7 @@ class _DevicesPageState extends State<DevicesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).extension<AppTheme>()!;
+    final theme = AppTheme.of(context);
     final deviceProvider = context.watch<DeviceProvider>();
     final analyticsProvider = context.watch<AnalyticsProvider>();
     final screenWidth = MediaQuery.of(context).size.width;

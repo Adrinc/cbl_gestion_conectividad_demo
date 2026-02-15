@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_cancellable_tile_provider/flutter_map_cancellable_tile_provider.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:uyfi_network_intelligence/models/models.dart';
@@ -8,6 +9,7 @@ import 'package:uyfi_network_intelligence/pages/network_map/widgets/kpi_panel.da
 import 'package:uyfi_network_intelligence/pages/network_map/widgets/device_detail_panel.dart';
 import 'package:uyfi_network_intelligence/pages/network_map/widgets/map_controls.dart';
 import 'package:uyfi_network_intelligence/pages/network_map/widgets/heatmap_layer.dart';
+import 'package:uyfi_network_intelligence/pages/network_map/widgets/device_cluster_layer.dart';
 
 class NetworkMapPage extends StatefulWidget {
   const NetworkMapPage({super.key});
@@ -23,17 +25,41 @@ class _NetworkMapPageState extends State<NetworkMapPage>
   String? _selectedLocationId;
   Set<String> _statusFilters = {'online', 'offline', 'degraded', 'suspended'};
   bool _showHeatmap = false;
+  double _currentZoom = 6.0;
 
   // Centro inicial: Ciudad de México
   static const LatLng _initialCenter = LatLng(19.4326, -99.1332);
   static const double _initialZoom = 6.0;
 
   @override
+  void initState() {
+    super.initState();
+    // Listener para tracking de zoom
+    _mapController.mapEventStream.listen((event) {
+      if (event is MapEventMove || event is MapEventRotate) {
+        setState(() {
+          _currentZoom = _mapController.camera.zoom;
+        });
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final deviceProvider = context.watch<DeviceProvider>();
     final locationProvider = context.watch<LocationProvider>();
     final analyticsProvider = context.watch<AnalyticsProvider>();
+    final settingsProvider = context.watch<SettingsProvider>();
     final alertProvider = context.watch<AlertProvider>();
+
+    // Mostrar indicador de carga mientras se inicializan los datos
+    if (deviceProvider.devices.isEmpty) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
 
     // Filtrar dispositivos según filtros activos
     final filteredDevices = deviceProvider.devices
@@ -56,11 +82,12 @@ class _NetworkMapPageState extends State<NetworkMapPage>
               ),
             ),
             children: [
-              // OpenStreetMap tiles
+              // Map tiles (configurable from Settings)
               TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                urlTemplate: settingsProvider.tileUrlTemplate,
                 userAgentPackageName: 'com.cbluna.uyfi',
                 maxZoom: 19,
+                tileProvider: CancellableNetworkTileProvider(),
               ),
 
               // Heatmap layer (si está activado)
@@ -70,23 +97,19 @@ class _NetworkMapPageState extends State<NetworkMapPage>
                   maxBandwidth: 1000.0,
                 ),
 
-              // Device markers
-              MarkerLayer(
-                markers: filteredDevices.map((device) {
-                  return Marker(
-                    point: LatLng(device.latitude, device.longitude),
-                    width: 50,
-                    height: 50,
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _selectedDevice = device;
-                        });
-                      },
-                      child: _buildDeviceMarker(device),
-                    ),
-                  );
-                }).toList(),
+              // Device markers con clustering
+              DeviceClusterLayer(
+                devices: filteredDevices,
+                currentZoom: _currentZoom,
+                onDeviceTap: (device) {
+                  setState(() {
+                    _selectedDevice = device;
+                  });
+                },
+                onClusterTap: (devices, center) {
+                  // Hacer zoom al cluster
+                  _mapController.move(center, _currentZoom + 2);
+                },
               ),
             ],
           ),
@@ -148,96 +171,6 @@ class _NetworkMapPageState extends State<NetworkMapPage>
                 },
               ),
             ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDeviceMarker(Device device) {
-    final status = device.status.toLowerCase();
-    Color markerColor;
-    IconData markerIcon;
-
-    // Color según status
-    switch (status) {
-      case 'online':
-        markerColor = const Color(0xFF059669); // Green
-        break;
-      case 'offline':
-        markerColor = const Color(0xFFDC2626); // Red
-        break;
-      case 'degraded':
-        markerColor = const Color(0xFFF59E0B); // Amber
-        break;
-      case 'suspended':
-        markerColor = const Color(0xFF64748B); // Gray
-        break;
-      case 'rebooting':
-        markerColor = const Color(0xFF0EA5E9); // Blue
-        break;
-      default:
-        markerColor = const Color(0xFF64748B); // Gray
-    }
-
-    // Icono según tipo
-    final model = device.model.toLowerCase();
-    if (model.contains('modem')) {
-      markerIcon = Icons.router;
-    } else if (model.contains('router')) {
-      markerIcon = Icons.settings_input_antenna;
-    } else if (model.contains('gateway')) {
-      markerIcon = Icons.hub;
-    } else {
-      markerIcon = Icons.devices;
-    }
-
-    // Animación de pulso para dispositivos online
-    final shouldPulse = status == 'online';
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 1.0, end: shouldPulse ? 1.2 : 1.0),
-      duration: const Duration(milliseconds: 1000),
-      curve: Curves.easeInOut,
-      builder: (context, scale, child) {
-        return Transform.scale(
-          scale: scale,
-          child: child,
-        );
-      },
-      onEnd: () {
-        if (shouldPulse && mounted) {
-          setState(() {}); // Trigger rebuild para continuar animación
-        }
-      },
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // Círculo de fondo con sombra
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              color: markerColor.withOpacity(0.2),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: markerColor,
-                width: 3,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: markerColor.withOpacity(0.4),
-                  blurRadius: 8,
-                  spreadRadius: 2,
-                ),
-              ],
-            ),
-          ),
-          // Icono
-          Icon(
-            markerIcon,
-            color: markerColor,
-            size: 24,
-          ),
         ],
       ),
     );

@@ -27,6 +27,7 @@ class MapControls extends StatelessWidget {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
+      width: 320,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDarkMode
@@ -61,57 +62,67 @@ class MapControls extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
-            value: selectedLocationId,
-            decoration: InputDecoration(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(
-                  color: isDarkMode
-                      ? const Color(0xFF334155)
-                      : const Color(0xFFE2E8F0),
-                ),
-              ),
-              filled: true,
-              fillColor: isDarkMode
-                  ? const Color(0xFF0F172A)
-                  : const Color(0xFFF8FAFC),
-            ),
-            dropdownColor: isDarkMode ? const Color(0xFF1E293B) : Colors.white,
-            style: TextStyle(
-              color: isDarkMode
-                  ? const Color(0xFFF1F5F9)
-                  : const Color(0xFF0F172A),
-              fontSize: 14,
-            ),
-            items: [
-              DropdownMenuItem<String>(
-                value: null,
-                child: Text(
-                  'Vista General',
-                  style: TextStyle(
+          SizedBox(
+            width: 280,
+            child: DropdownButtonFormField<String>(
+              value: selectedLocationId,
+              decoration: InputDecoration(
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(
                     color: isDarkMode
-                        ? const Color(0xFF94A3B8)
-                        : const Color(0xFF64748B),
+                        ? const Color(0xFF334155)
+                        : const Color(0xFFE2E8F0),
                   ),
                 ),
+                filled: true,
+                fillColor: isDarkMode
+                    ? const Color(0xFF0F172A)
+                    : const Color(0xFFF8FAFC),
               ),
-              ...locations.map((location) {
-                return DropdownMenuItem<String>(
-                  value: location.id,
-                  child: Row(
-                    children: [
-                      const Icon(Icons.location_on, size: 16),
-                      const SizedBox(width: 8),
-                      Text(location.name),
-                    ],
+              dropdownColor:
+                  isDarkMode ? const Color(0xFF1E293B) : Colors.white,
+              style: TextStyle(
+                color: isDarkMode
+                    ? const Color(0xFFF1F5F9)
+                    : const Color(0xFF0F172A),
+                fontSize: 14,
+              ),
+              items: [
+                DropdownMenuItem<String>(
+                  value: null,
+                  child: Text(
+                    'Vista General',
+                    style: TextStyle(
+                      color: isDarkMode
+                          ? const Color(0xFF94A3B8)
+                          : const Color(0xFF64748B),
+                    ),
                   ),
-                );
-              }),
-            ],
-            onChanged: onLocationChanged,
+                ),
+                ...locations.map((location) {
+                  return DropdownMenuItem<String>(
+                    value: location.id,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.location_on, size: 16),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            location.name,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+              ],
+              onChanged: onLocationChanged,
+            ),
           ),
 
           const SizedBox(height: 16),
@@ -169,9 +180,11 @@ class MapControls extends StatelessWidget {
 
           // Heatmap Toggle
           Row(
+            mainAxisSize: MainAxisSize.max,
             children: [
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
