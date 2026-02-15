@@ -1,4 +1,4 @@
-import 'package:nethive_neo/theme/theme.dart';
+import 'package:uyfi_network_intelligence/theme/theme.dart';
 import 'package:flutter/material.dart';
 
 class AnimatedHoverIconTextButton extends StatefulWidget {
@@ -38,16 +38,16 @@ class _AnimatedHoverButtonState extends State<AnimatedHoverIconTextButton> {
         primaryColor = widget.primaryColor;
         secondaryColor = widget.secondaryColor;
       } else {
-        primaryColor = AppTheme.of(context).hintText;
-        secondaryColor = AppTheme.of(context).primaryBackground;
+        primaryColor = AppTheme.of(context).textDisabled;
+        secondaryColor = AppTheme.of(context).background;
       }
     } else {
       if (widget.enable == true) {
         primaryColor = widget.secondaryColor;
         secondaryColor = widget.primaryColor;
       } else {
-        primaryColor = AppTheme.of(context).primaryBackground;
-        secondaryColor = AppTheme.of(context).hintText;
+        primaryColor = AppTheme.of(context).background;
+        secondaryColor = AppTheme.of(context).textDisabled;
       }
     }
   }

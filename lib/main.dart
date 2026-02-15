@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nethive_neo/helpers/scroll_behavior.dart';
-import 'package:nethive_neo/internationalization/internationalization.dart';
-import 'package:nethive_neo/router/router.dart';
-import 'package:nethive_neo/theme/theme.dart';
+import 'package:uyfi_network_intelligence/helpers/scroll_behavior.dart';
+import 'package:uyfi_network_intelligence/internationalization/internationalization.dart';
+import 'package:uyfi_network_intelligence/router/router.dart';
+import 'package:uyfi_network_intelligence/theme/theme.dart';
 import 'package:provider/provider.dart';
 
-import 'package:nethive_neo/providers/visual_state_provider.dart';
-import 'package:nethive_neo/helpers/globals.dart';
+// Import all providers
+import 'package:uyfi_network_intelligence/providers/providers.dart';
+import 'package:uyfi_network_intelligence/helpers/globals.dart';
 import 'package:url_strategy/url_strategy.dart';
-import 'package:flutter_portal/flutter_portal.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main() async {
@@ -25,8 +25,17 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
+        // UI state provider (legacy)
         ChangeNotifierProvider(
             create: (context) => VisualStateProvider(context)),
+
+        // Network management providers
+        ChangeNotifierProvider(create: (context) => DeviceProvider()),
+        ChangeNotifierProvider(create: (context) => SubscriberProvider()),
+        ChangeNotifierProvider(create: (context) => LocationProvider()),
+        ChangeNotifierProvider(create: (context) => AlertProvider()),
+        ChangeNotifierProvider(create: (context) => QoSProfileProvider()),
+        ChangeNotifierProvider(create: (context) => AnalyticsProvider()),
       ],
       child: const MyApp(),
     ),
@@ -47,6 +56,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   Locale _locale = const Locale('es');
   ThemeMode _themeMode = AppTheme.themeMode;
+  bool _initialized = false;
 
   void setLocale(Locale value) => setState(() => _locale = value);
   void setThemeMode(ThemeMode mode) => setState(() {
@@ -55,31 +65,82 @@ class _MyAppState extends State<MyApp> {
       });
 
   @override
+  void initState() {
+    super.initState();
+    _initializeProviders();
+  }
+
+  Future<void> _initializeProviders() async {
+    // Inicializar todos los providers con datos de MockData
+    final deviceProvider = context.read<DeviceProvider>();
+    final subscriberProvider = context.read<SubscriberProvider>();
+    final locationProvider = context.read<LocationProvider>();
+    final alertProvider = context.read<AlertProvider>();
+    final qosProfileProvider = context.read<QoSProfileProvider>();
+    final analyticsProvider = context.read<AnalyticsProvider>();
+
+    // Inicializar en orden (algunos dependen de otros)
+    await deviceProvider.initialize();
+    await subscriberProvider.initialize();
+    await locationProvider.initialize();
+    await alertProvider.initialize();
+    await qosProfileProvider.initialize();
+    await analyticsProvider.initialize();
+
+    // Mantener sincronizados devices entre providers
+    locationProvider.updateDevices(deviceProvider.devices);
+    qosProfileProvider.updateDevices(deviceProvider.devices);
+
+    setState(() {
+      _initialized = true;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Portal(
-      child: MaterialApp.router(
-        title: 'CBLuna Dashboard Demos',
-        debugShowCheckedModeBanner: false,
-        locale: _locale,
-        localizationsDelegates: const [
-          AppLocalizationsDelegate(),
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const [Locale('en', 'US')],
-        theme: ThemeData(
-          brightness: Brightness.light,
-          dividerColor: Colors.grey,
+    // Mostrar splash screen mientras se inicializan los providers
+    if (!_initialized) {
+      return MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: const [
+                CircularProgressIndicator(),
+                SizedBox(height: 20),
+                Text(
+                  'Cargando UYFI Network Intelligence...',
+                  style: TextStyle(fontSize: 16),
+                ),
+              ],
+            ),
+          ),
         ),
-        darkTheme: ThemeData(
-          brightness: Brightness.dark,
-          dividerColor: Colors.grey,
-        ),
-        themeMode: _themeMode,
-        routerConfig: router,
-        scrollBehavior: MyCustomScrollBehavior(),
+      );
+    }
+
+    return MaterialApp.router(
+      title: 'UYFI - Unified Network Intelligence',
+      debugShowCheckedModeBanner: false,
+      locale: _locale,
+      localizationsDelegates: const [
+        AppLocalizationsDelegate(),
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('es', 'ES')],
+      theme: ThemeData(
+        brightness: Brightness.light,
+        dividerColor: Colors.grey,
       ),
+      darkTheme: ThemeData(
+        brightness: Brightness.dark,
+        dividerColor: Colors.grey,
+      ),
+      themeMode: _themeMode,
+      routerConfig: router,
+      scrollBehavior: MyCustomScrollBehavior(),
     );
   }
 }

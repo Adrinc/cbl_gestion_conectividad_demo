@@ -9,9 +9,8 @@ class PageNotFoundPage extends StatelessWidget {
     return Scaffold(
       body: Center(
         child: Text(
-          '404 - Page not found',
-          style: GoogleFonts.montserratAlternates(
-              fontSize: 20, fontWeight: FontWeight.bold),
+          '404 - Página no encontrada',
+          style: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.bold),
         ),
       ),
     );

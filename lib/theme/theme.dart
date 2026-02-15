@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:nethive_neo/helpers/globals.dart';
-import 'package:nethive_neo/main.dart';
+import 'package:uyfi_network_intelligence/helpers/globals.dart';
+import 'package:uyfi_network_intelligence/main.dart';
 
 const kThemeModeKey = '__theme_mode__';
 
@@ -29,22 +29,26 @@ abstract class AppTheme {
   static AppTheme of(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? darkTheme : lightTheme;
 
-  abstract Color primaryColor;
-  abstract Color secondaryColor;
-  abstract Color tertiaryColor;
-  abstract Color alternate;
-  abstract Color primaryBackground;
-  abstract Color secondaryBackground;
-  abstract Color tertiaryBackground;
-  abstract Color transparentBackground;
-  abstract Color primaryText;
-  abstract Color secondaryText;
-  abstract Color tertiaryText;
-  abstract Color hintText;
-  abstract Color error;
-  abstract Color warning;
+  // Base colors
+  abstract Color primary;
+  abstract Color primaryHover;
+  abstract Color secondary;
+  abstract Color secondaryHover;
+  abstract Color accent;
+  abstract Color background;
+  abstract Color surface;
+  abstract Color border;
+
+  // Status colors
   abstract Color success;
-  abstract Color formBackground;
+  abstract Color warning;
+  abstract Color error;
+  abstract Color neutral;
+
+  // Text colors
+  abstract Color textPrimary;
+  abstract Color textSecondary;
+  abstract Color textDisabled;
 
   String get title1Family => typography.title1Family;
   TextStyle get title1 => typography.title1;
@@ -71,73 +75,79 @@ abstract class AppTheme {
 }
 
 class LightModeTheme extends AppTheme {
+  // Base colors - UYFI Network Platform Light Mode
   @override
-  Color primaryColor = const Color(0xFF2563EB); // Azul corporativo
+  Color primary = const Color(0xFF1E3A8A); // Deep institutional blue
   @override
-  Color secondaryColor = const Color(0xFF1E293B); // Azul oscuro
+  Color primaryHover = const Color(0xFF1D4ED8); // Brighter blue hover
   @override
-  Color tertiaryColor = const Color(0xFF10B981); // Verde success
+  Color secondary = const Color(0xFF0EA5E9); // Bright blue - connectivity
   @override
-  Color alternate = const Color(0xFFF59E0B); // Ámbar warning
+  Color secondaryHover = const Color(0xFF0284C7); // Darker cyan hover
   @override
-  Color primaryBackground = const Color(0xFFF8FAFC); // Fondo claro
+  Color accent = const Color(0xFF8B5CF6); // Elegant purple - AI/optimization
   @override
-  Color secondaryBackground = const Color(0xFFFFFFFF); // Tarjetas blancas
+  Color background = const Color(0xFFF8FAFC); // Light gray background
   @override
-  Color tertiaryBackground = const Color(0xFFF1F5F9); // Hover
+  Color surface = const Color(0xFFFFFFFF); // White surface
   @override
-  Color transparentBackground = const Color(0xFF64748B).withOpacity(.1);
+  Color border = const Color(0xFFE2E8F0); // Light border
+
+  // Status colors
   @override
-  Color primaryText = const Color(0xFF1E293B); // Texto principal
+  Color success = const Color(0xFF059669); // Elegant green - online/healthy
   @override
-  Color secondaryText = const Color(0xFF64748B); // Texto secundario
+  Color warning = const Color(0xFFF59E0B); // Soft amber - warning/degraded
   @override
-  Color tertiaryText = const Color(0xFF94A3B8); // Texto terciario
+  Color error = const Color(0xFFDC2626); // Controlled red - critical/offline
   @override
-  Color hintText = const Color(0xFF94A3B8); // Placeholders
+  Color neutral = const Color(0xFF64748B); // Gray - pending/inactive/suspended
+
+  // Text colors
   @override
-  Color error = const Color(0xFFEF4444); // Rojo error
+  Color textPrimary = const Color(0xFF0F172A); // Dark blue-gray
   @override
-  Color warning = const Color(0xFFF59E0B); // Ámbar warning
+  Color textSecondary = const Color(0xFF475569); // Medium gray
   @override
-  Color success = const Color(0xFF10B981); // Verde success
-  @override
-  Color formBackground = const Color(0xFF2563EB).withOpacity(.05);
+  Color textDisabled = const Color(0xFF94A3B8); // Light gray
 }
 
 class DarkModeTheme extends AppTheme {
+  // Base colors - UYFI Network Platform Dark Mode
   @override
-  Color primaryColor = const Color(0xFF3B82F6); // Azul más claro para dark
+  Color primary = const Color(0xFF3B82F6); // Bright blue
   @override
-  Color secondaryColor = const Color(0xFF0F172A); // Azul muy oscuro
+  Color primaryHover = const Color(0xFF60A5FA); // Lighter blue hover
   @override
-  Color tertiaryColor = const Color(0xFF10B981); // Verde success
+  Color secondary = const Color(0xFF06B6D4); // Cyan - connectivity
   @override
-  Color alternate = const Color(0xFFF59E0B); // Ámbar warning
+  Color secondaryHover = const Color(0xFF0891B2); // Darker cyan hover
   @override
-  Color primaryBackground = const Color(0xFF0F172A); // Fondo oscuro
+  Color accent = const Color(0xFFA78BFA); // Light purple - AI
   @override
-  Color secondaryBackground = const Color(0xFF1E293B); // Tarjetas oscuras
+  Color background = const Color(0xFF0F172A); // Deep dark blue
   @override
-  Color tertiaryBackground = const Color(0xFF334155); // Hover oscuro
+  Color surface = const Color(0xFF1E293B); // Slate surface
   @override
-  Color transparentBackground = const Color(0xFF64748B).withOpacity(.2);
+  Color border = const Color(0xFF334155); // Dark border
+
+  // Status colors
   @override
-  Color primaryText = const Color(0xFFF8FAFC); // Texto claro
+  Color success = const Color(0xFF10B981); // Light green - online
   @override
-  Color secondaryText = const Color(0xFFCBD5E1); // Texto secundario claro
+  Color warning = const Color(0xFFFBBF24); // Bright amber - warning
   @override
-  Color tertiaryText = const Color(0xFF94A3B8); // Texto terciario
+  Color error = const Color(0xFFEF4444); // Red - critical
   @override
-  Color hintText = const Color(0xFF64748B); // Placeholders oscuros
+  Color neutral = const Color(0xFF94A3B8); // Gray - inactive
+
+  // Text colors
   @override
-  Color error = const Color(0xFFEF4444); // Rojo error
+  Color textPrimary = const Color(0xFFF1F5F9); // Off-white
   @override
-  Color warning = const Color(0xFFF59E0B); // Ámbar warning
+  Color textSecondary = const Color(0xFF94A3B8); // Light gray
   @override
-  Color success = const Color(0xFF10B981); // Verde success
-  @override
-  Color formBackground = const Color(0xFF3B82F6).withOpacity(.1);
+  Color textDisabled = const Color(0xFF64748B); // Muted gray
 }
 
 extension TextStyleHelper on TextStyle {
@@ -207,85 +217,88 @@ class ThemeTypography extends Typography {
   final AppTheme theme;
 
   @override
-  String get title1Family => 'Poppins';
+  String get title1Family => 'Inter';
   @override
-  TextStyle get title1 => GoogleFonts.poppins(
-        fontSize: 70,
-        color: theme.primaryText,
-        fontWeight: FontWeight.bold,
-      );
-  @override
-  String get title2Family => 'Poppins';
-  @override
-  TextStyle get title2 => GoogleFonts.poppins(
-        fontSize: 65,
-        color: theme.primaryText,
-        fontWeight: FontWeight.bold,
-      );
-  @override
-  String get title3Family => 'Poppins';
-  @override
-  TextStyle get title3 => GoogleFonts.poppins(
+  TextStyle get title1 => GoogleFonts.inter(
         fontSize: 48,
-        color: theme.primaryText,
+        color: theme.textPrimary,
         fontWeight: FontWeight.bold,
+        letterSpacing: -0.5,
       );
-
   @override
-  String get subtitle1Family => 'Poppins';
+  String get title2Family => 'Inter';
   @override
-  TextStyle get subtitle1 => GoogleFonts.poppins(
+  TextStyle get title2 => GoogleFonts.inter(
+        fontSize: 36,
+        color: theme.textPrimary,
+        fontWeight: FontWeight.bold,
+        letterSpacing: -0.5,
+      );
+  @override
+  String get title3Family => 'Inter';
+  @override
+  TextStyle get title3 => GoogleFonts.inter(
         fontSize: 28,
-        color: theme.primaryText,
+        color: theme.textPrimary,
         fontWeight: FontWeight.bold,
-      );
-  @override
-  String get subtitle2Family => 'Poppins';
-  @override
-  TextStyle get subtitle2 => GoogleFonts.poppins(
-        fontSize: 24,
-        color: theme.primaryText,
-        fontWeight: FontWeight.bold,
+        letterSpacing: -0.3,
       );
 
   @override
-  String get bodyText1Family => 'Poppins';
+  String get subtitle1Family => 'Inter';
   @override
-  TextStyle get bodyText1 => GoogleFonts.poppins(
+  TextStyle get subtitle1 => GoogleFonts.inter(
         fontSize: 20,
-        color: theme.primaryText,
-        fontWeight: FontWeight.normal,
-      );
-  @override
-  String get bodyText2Family => 'Poppins';
-  @override
-  TextStyle get bodyText2 => GoogleFonts.poppins(
-        fontSize: 18,
-        color: theme.primaryText,
-        fontWeight: FontWeight.normal,
-      );
-  @override
-  String get bodyText3Family => 'Poppins';
-  @override
-  TextStyle get bodyText3 => GoogleFonts.poppins(
-        fontSize: 14,
-        color: theme.primaryText,
-        fontWeight: FontWeight.normal,
-      );
-  @override
-  String get plutoDataTextFamily => 'Poppins';
-  @override
-  TextStyle get plutoDataText => GoogleFonts.poppins(
-        fontSize: 12,
-        color: theme.primaryText,
-        fontWeight: FontWeight.normal,
-      );
-  @override
-  String get copyRightTextFamily => 'Poppins';
-  @override
-  TextStyle get copyRightText => GoogleFonts.poppins(
-        fontSize: 12,
-        color: theme.primaryText,
+        color: theme.textPrimary,
         fontWeight: FontWeight.w600,
+      );
+  @override
+  String get subtitle2Family => 'Inter';
+  @override
+  TextStyle get subtitle2 => GoogleFonts.inter(
+        fontSize: 18,
+        color: theme.textPrimary,
+        fontWeight: FontWeight.w600,
+      );
+
+  @override
+  String get bodyText1Family => 'Inter';
+  @override
+  TextStyle get bodyText1 => GoogleFonts.inter(
+        fontSize: 16,
+        color: theme.textPrimary,
+        fontWeight: FontWeight.normal,
+      );
+  @override
+  String get bodyText2Family => 'Inter';
+  @override
+  TextStyle get bodyText2 => GoogleFonts.inter(
+        fontSize: 14,
+        color: theme.textPrimary,
+        fontWeight: FontWeight.normal,
+      );
+  @override
+  String get bodyText3Family => 'Inter';
+  @override
+  TextStyle get bodyText3 => GoogleFonts.inter(
+        fontSize: 12,
+        color: theme.textSecondary,
+        fontWeight: FontWeight.normal,
+      );
+  @override
+  String get plutoDataTextFamily => 'Inter';
+  @override
+  TextStyle get plutoDataText => GoogleFonts.inter(
+        fontSize: 13,
+        color: theme.textPrimary,
+        fontWeight: FontWeight.normal,
+      );
+  @override
+  String get copyRightTextFamily => 'Inter';
+  @override
+  TextStyle get copyRightText => GoogleFonts.inter(
+        fontSize: 11,
+        color: theme.textSecondary,
+        fontWeight: FontWeight.w500,
       );
 }

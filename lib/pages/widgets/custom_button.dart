@@ -1,4 +1,3 @@
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 
 class ButtonOptions {
@@ -76,7 +75,7 @@ class _CustomButtonState extends State<CustomButton> {
               ),
             ),
           )
-        : AutoSizeText(
+        : Text(
             widget.text,
             style: widget.options.textStyle,
             maxLines: 1,

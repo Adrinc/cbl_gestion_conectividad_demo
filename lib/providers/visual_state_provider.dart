@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_side_menu/flutter_side_menu.dart';
 
-import 'package:nethive_neo/theme/theme.dart';
+import 'package:uyfi_network_intelligence/theme/theme.dart';
 
 class VisualStateProvider extends ChangeNotifier {
   List<bool> isTaped = [
@@ -43,24 +42,21 @@ class VisualStateProvider extends ChangeNotifier {
   //nombreTema
   TextEditingController nombreTema = TextEditingController();
 
-  //SideMenu
-  SideMenuController sideMenuController = SideMenuController();
-
   VisualStateProvider(BuildContext context) {
     final lightTheme = AppTheme.lightTheme;
     final darkTheme = AppTheme.darkTheme;
 
-    primaryColorLight = lightTheme.primaryColor;
-    secondaryColorLight = lightTheme.secondaryColor;
-    tertiaryColorLight = lightTheme.tertiaryColor;
-    primaryTextColorLight = lightTheme.primaryText;
-    primaryBackgroundColorLight = lightTheme.primaryBackground;
+    primaryColorLight = lightTheme.primary;
+    secondaryColorLight = lightTheme.secondary;
+    tertiaryColorLight = lightTheme.accent;
+    primaryTextColorLight = lightTheme.textPrimary;
+    primaryBackgroundColorLight = lightTheme.background;
 
-    primaryColorDark = darkTheme.primaryColor;
-    secondaryColorDark = darkTheme.secondaryColor;
-    tertiaryColorDark = darkTheme.tertiaryColor;
-    primaryTextColorDark = darkTheme.primaryText;
-    primaryBackgroundColorDark = darkTheme.primaryBackground;
+    primaryColorDark = darkTheme.primary;
+    secondaryColorDark = darkTheme.secondary;
+    tertiaryColorDark = darkTheme.accent;
+    primaryTextColorDark = darkTheme.textPrimary;
+    primaryBackgroundColorDark = darkTheme.background;
 
     primaryColorLightController = TextEditingController(
         text: primaryColorLight.value.toRadixString(16).toUpperCase());
@@ -154,10 +150,6 @@ class VisualStateProvider extends ChangeNotifier {
     primaryBackgroundDarkController.text =
         color.value.toRadixString(16).toUpperCase();
     notifyListeners();
-  }
-
-  void toggleSideMenu() {
-    sideMenuController.toggle();
   }
 
   void setTapedOption(int index) {
