@@ -11,3 +11,5 @@ export 'package:uyfi_network_intelligence/providers/location_provider.dart';
 export 'package:uyfi_network_intelligence/providers/alert_provider.dart';
 export 'package:uyfi_network_intelligence/providers/qos_profile_provider.dart';
 export 'package:uyfi_network_intelligence/providers/analytics_provider.dart';
+export 'package:uyfi_network_intelligence/providers/audit_provider.dart';
+export 'package:uyfi_network_intelligence/providers/settings_provider.dart';

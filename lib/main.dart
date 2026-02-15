@@ -36,6 +36,8 @@ void main() async {
         ChangeNotifierProvider(create: (context) => AlertProvider()),
         ChangeNotifierProvider(create: (context) => QoSProfileProvider()),
         ChangeNotifierProvider(create: (context) => AnalyticsProvider()),
+        ChangeNotifierProvider(create: (context) => AuditProvider()),
+        ChangeNotifierProvider(create: (context) => SettingsProvider()),
       ],
       child: const MyApp(),
     ),
@@ -82,6 +84,8 @@ class _MyAppState extends State<MyApp> {
     final alertProvider = context.read<AlertProvider>();
     final qosProfileProvider = context.read<QoSProfileProvider>();
     final analyticsProvider = context.read<AnalyticsProvider>();
+    final auditProvider = context.read<AuditProvider>();
+    final settingsProvider = context.read<SettingsProvider>();
 
     // Inicializar en orden (algunos dependen de otros)
     await deviceProvider.initialize();
@@ -90,6 +94,8 @@ class _MyAppState extends State<MyApp> {
     await alertProvider.initialize();
     await qosProfileProvider.initialize();
     await analyticsProvider.initialize();
+    await auditProvider.initialize();
+    await settingsProvider.initialize();
 
     // Mantener sincronizados devices entre providers
     locationProvider.updateDevices(deviceProvider.devices);
