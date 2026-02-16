@@ -13,7 +13,7 @@ class DeviceMobileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).extension<AppTheme>()!;
+    final theme = AppTheme.of(context);
     final locationProvider = context.watch<LocationProvider>();
     final subscriberProvider = context.watch<SubscriberProvider>();
 
@@ -228,7 +228,7 @@ class DeviceMobileCard extends StatelessWidget {
   }
 
   void _showDeviceDetails(BuildContext context, Device device) {
-    final theme = Theme.of(context).extension<AppTheme>()!;
+    final theme = AppTheme.of(context);
     final locationProvider = context.read<LocationProvider>();
     final subscriberProvider = context.read<SubscriberProvider>();
 
@@ -375,7 +375,7 @@ class DeviceMobileCard extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) {
-        final theme = Theme.of(context).extension<AppTheme>()!;
+        final theme = AppTheme.of(context);
         return AlertDialog(
           backgroundColor: theme.surface,
           shape:

@@ -557,7 +557,7 @@ class _DevicePlutoGridState extends State<DevicePlutoGrid> {
   }
 
   Future<void> _handleDelete(BuildContext context, Device device) async {
-    final theme = Theme.of(context).extension<AppTheme>()!;
+    final theme = AppTheme.of(context);
 
     final confirmed = await showDialog<bool>(
       context: context,

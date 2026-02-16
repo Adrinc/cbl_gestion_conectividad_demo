@@ -241,6 +241,7 @@ class _DevicesPageState extends State<DevicesPage> {
     }
 
     if (filteredDevices.isEmpty) {
+      final theme = AppTheme.of(context);
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -248,14 +249,14 @@ class _DevicesPageState extends State<DevicesPage> {
             Icon(
               Icons.devices_other,
               size: 64,
-              color: Theme.of(context).extension<AppTheme>()!.textDisabled,
+              color: theme.textDisabled,
             ),
             const SizedBox(height: 16),
             Text(
               'No hay dispositivos que mostrar',
               style: TextStyle(
                 fontSize: 16,
-                color: Theme.of(context).extension<AppTheme>()!.textSecondary,
+                color: theme.textSecondary,
               ),
             ),
           ],
@@ -322,7 +323,7 @@ class _DevicesPageState extends State<DevicesPage> {
   }
 
   void _handleExportCSV(BuildContext context) {
-    final theme = Theme.of(context).extension<AppTheme>()!;
+    final theme = AppTheme.of(context);
 
     showDialog(
       context: context,
@@ -355,7 +356,7 @@ class _DevicesPageState extends State<DevicesPage> {
   }
 
   void _handleBulkSuspend(BuildContext context) {
-    final theme = Theme.of(context).extension<AppTheme>()!;
+    final theme = AppTheme.of(context);
 
     showDialog(
       context: context,
@@ -389,7 +390,7 @@ class _DevicesPageState extends State<DevicesPage> {
   }
 
   void _handleBulkReboot(BuildContext context) {
-    final theme = Theme.of(context).extension<AppTheme>()!;
+    final theme = AppTheme.of(context);
 
     showDialog(
       context: context,

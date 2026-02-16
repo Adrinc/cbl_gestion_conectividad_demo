@@ -5,11 +5,11 @@ import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:uyfi_network_intelligence/models/models.dart';
 import 'package:uyfi_network_intelligence/providers/providers.dart';
-import 'package:uyfi_network_intelligence/pages/network_map/widgets/kpi_panel.dart';
 import 'package:uyfi_network_intelligence/pages/network_map/widgets/device_detail_panel.dart';
-import 'package:uyfi_network_intelligence/pages/network_map/widgets/map_controls.dart';
 import 'package:uyfi_network_intelligence/pages/network_map/widgets/heatmap_layer.dart';
 import 'package:uyfi_network_intelligence/pages/network_map/widgets/device_cluster_layer.dart';
+import 'package:uyfi_network_intelligence/pages/network_map/widgets/unified_control_panel.dart';
+import 'package:uyfi_network_intelligence/pages/network_map/widgets/zoom_controls.dart';
 
 class NetworkMapPage extends StatefulWidget {
   const NetworkMapPage({super.key});
@@ -114,11 +114,11 @@ class _NetworkMapPageState extends State<NetworkMapPage>
             ],
           ),
 
-          // KPI Panel (top-right)
+          // Unified Control Panel (top-right) - combina KPIs y controles
           Positioned(
             top: 20,
             right: 20,
-            child: KPIPanel(
+            child: UnifiedControlPanel(
               totalDevices: deviceProvider.totalDevices,
               onlineDevices: deviceProvider.onlineDevices,
               offlineDevices: deviceProvider.offlineDevices,
@@ -126,14 +126,6 @@ class _NetworkMapPageState extends State<NetworkMapPage>
               activeAlerts: alertProvider.activeAlerts,
               networkHealth:
                   analyticsProvider.currentMetrics?.networkHealthScore ?? 0,
-            ),
-          ),
-
-          // Map Controls (top-left)
-          Positioned(
-            top: 20,
-            left: 20,
-            child: MapControls(
               locations: locationProvider.locations,
               selectedLocationId: _selectedLocationId,
               onLocationChanged: _handleLocationChange,
@@ -155,6 +147,34 @@ class _NetworkMapPageState extends State<NetworkMapPage>
               left: 20,
               child: HeatmapLegend(),
             ),
+
+          // Zoom Controls (bottom-right)
+          Positioned(
+            bottom: 20,
+            right: 20,
+            child: ZoomControls(
+              onZoomIn: () {
+                final currentZoom = _mapController.camera.zoom;
+                _mapController.move(
+                  _mapController.camera.center,
+                  currentZoom + 1,
+                );
+              },
+              onZoomOut: () {
+                final currentZoom = _mapController.camera.zoom;
+                _mapController.move(
+                  _mapController.camera.center,
+                  currentZoom - 1,
+                );
+              },
+              onCenter: () {
+                _mapController.move(_initialCenter, _initialZoom);
+                setState(() {
+                  _selectedLocationId = null;
+                });
+              },
+            ),
+          ),
 
           // Device Detail Panel (sliding from right)
           if (_selectedDevice != null)
