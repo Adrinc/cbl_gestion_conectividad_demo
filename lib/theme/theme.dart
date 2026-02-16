@@ -30,25 +30,25 @@ abstract class AppTheme {
       Theme.of(context).brightness == Brightness.dark ? darkTheme : lightTheme;
 
   // Base colors
-  abstract Color primary;
-  abstract Color primaryHover;
-  abstract Color secondary;
-  abstract Color secondaryHover;
-  abstract Color accent;
-  abstract Color background;
-  abstract Color surface;
-  abstract Color border;
+  Color get primary;
+  Color get primaryHover;
+  Color get secondary;
+  Color get secondaryHover;
+  Color get accent;
+  Color get background;
+  Color get surface;
+  Color get border;
 
   // Status colors
-  abstract Color success;
-  abstract Color warning;
-  abstract Color error;
-  abstract Color neutral;
+  Color get success;
+  Color get warning;
+  Color get error;
+  Color get neutral;
 
   // Text colors
-  abstract Color textPrimary;
-  abstract Color textSecondary;
-  abstract Color textDisabled;
+  Color get textPrimary;
+  Color get textSecondary;
+  Color get textDisabled;
 
   String get title1Family => typography.title1Family;
   TextStyle get title1 => typography.title1;
@@ -77,77 +77,81 @@ abstract class AppTheme {
 class LightModeTheme extends AppTheme {
   // Base colors - UYFI Network Platform Light Mode
   @override
-  Color primary = const Color(0xFF1E3A8A); // Deep institutional blue
+  Color get primary => const Color(0xFF1E3A8A); // Deep institutional blue
   @override
-  Color primaryHover = const Color(0xFF1D4ED8); // Brighter blue hover
+  Color get primaryHover => const Color(0xFF1D4ED8); // Brighter blue hover
   @override
-  Color secondary = const Color(0xFF0EA5E9); // Bright blue - connectivity
+  Color get secondary => const Color(0xFF0EA5E9); // Bright blue - connectivity
   @override
-  Color secondaryHover = const Color(0xFF0284C7); // Darker cyan hover
+  Color get secondaryHover => const Color(0xFF0284C7); // Darker cyan hover
   @override
-  Color accent = const Color(0xFF8B5CF6); // Elegant purple - AI/optimization
+  Color get accent =>
+      const Color(0xFF8B5CF6); // Elegant purple - AI/optimization
   @override
-  Color background = const Color(0xFFF8FAFC); // Light gray background
+  Color get background => const Color(0xFFF8FAFC); // Light gray background
   @override
-  Color surface = const Color(0xFFFFFFFF); // White surface
+  Color get surface => const Color(0xFFFFFFFF); // White surface
   @override
-  Color border = const Color(0xFFE2E8F0); // Light border
+  Color get border => const Color(0xFFE2E8F0); // Light border
 
   // Status colors
   @override
-  Color success = const Color(0xFF059669); // Elegant green - online/healthy
+  Color get success =>
+      const Color(0xFF059669); // Elegant green - online/healthy
   @override
-  Color warning = const Color(0xFFF59E0B); // Soft amber - warning/degraded
+  Color get warning => const Color(0xFFF59E0B); // Soft amber - warning/degraded
   @override
-  Color error = const Color(0xFFDC2626); // Controlled red - critical/offline
+  Color get error =>
+      const Color(0xFFDC2626); // Controlled red - critical/offline
   @override
-  Color neutral = const Color(0xFF64748B); // Gray - pending/inactive/suspended
+  Color get neutral =>
+      const Color(0xFF64748B); // Gray - pending/inactive/suspended
 
   // Text colors
   @override
-  Color textPrimary = const Color(0xFF0F172A); // Dark blue-gray
+  Color get textPrimary => const Color(0xFF0F172A); // Dark blue-gray
   @override
-  Color textSecondary = const Color(0xFF475569); // Medium gray
+  Color get textSecondary => const Color(0xFF475569); // Medium gray
   @override
-  Color textDisabled = const Color(0xFF94A3B8); // Light gray
+  Color get textDisabled => const Color(0xFF94A3B8); // Light gray
 }
 
 class DarkModeTheme extends AppTheme {
   // Base colors - UYFI Network Platform Dark Mode
   @override
-  Color primary = const Color(0xFF3B82F6); // Bright blue
+  Color get primary => const Color(0xFF3B82F6); // Bright blue
   @override
-  Color primaryHover = const Color(0xFF60A5FA); // Lighter blue hover
+  Color get primaryHover => const Color(0xFF60A5FA); // Lighter blue hover
   @override
-  Color secondary = const Color(0xFF06B6D4); // Cyan - connectivity
+  Color get secondary => const Color(0xFF06B6D4); // Cyan - connectivity
   @override
-  Color secondaryHover = const Color(0xFF0891B2); // Darker cyan hover
+  Color get secondaryHover => const Color(0xFF0891B2); // Darker cyan hover
   @override
-  Color accent = const Color(0xFFA78BFA); // Light purple - AI
+  Color get accent => const Color(0xFFA78BFA); // Light purple - AI
   @override
-  Color background = const Color(0xFF0F172A); // Deep dark blue
+  Color get background => const Color(0xFF0F172A); // Deep dark blue
   @override
-  Color surface = const Color(0xFF1E293B); // Slate surface
+  Color get surface => const Color(0xFF1E293B); // Slate surface
   @override
-  Color border = const Color(0xFF334155); // Dark border
+  Color get border => const Color(0xFF334155); // Dark border
 
   // Status colors
   @override
-  Color success = const Color(0xFF10B981); // Light green - online
+  Color get success => const Color(0xFF10B981); // Light green - online
   @override
-  Color warning = const Color(0xFFFBBF24); // Bright amber - warning
+  Color get warning => const Color(0xFFFBBF24); // Bright amber - warning
   @override
-  Color error = const Color(0xFFEF4444); // Red - critical
+  Color get error => const Color(0xFFEF4444); // Red - critical
   @override
-  Color neutral = const Color(0xFF94A3B8); // Gray - inactive
+  Color get neutral => const Color(0xFF94A3B8); // Gray - inactive
 
   // Text colors
   @override
-  Color textPrimary = const Color(0xFFF1F5F9); // Off-white
+  Color get textPrimary => const Color(0xFFF1F5F9); // Off-white
   @override
-  Color textSecondary = const Color(0xFF94A3B8); // Light gray
+  Color get textSecondary => const Color(0xFF94A3B8); // Light gray
   @override
-  Color textDisabled = const Color(0xFF64748B); // Muted gray
+  Color get textDisabled => const Color(0xFF64748B); // Muted gray
 }
 
 extension TextStyleHelper on TextStyle {

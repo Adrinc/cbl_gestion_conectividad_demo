@@ -150,6 +150,8 @@ class LocationConsumptionChart extends StatelessWidget {
                             );
                           },
                         ),
+                        animationDuration:
+                            0, // Sin animación para evitar disposed errors
                       ),
                     ],
                   ),

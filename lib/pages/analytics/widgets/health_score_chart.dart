@@ -112,6 +112,8 @@ class HealthScoreChart extends StatelessWidget {
                           height: 6,
                           width: 6,
                         ),
+                        animationDuration:
+                            0, // Sin animación para evitar disposed errors
                       ),
                     ],
                   ),

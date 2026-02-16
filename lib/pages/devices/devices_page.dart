@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:uyfi_network_intelligence/helpers/constants.dart';
 import 'package:uyfi_network_intelligence/providers/providers.dart';
 import 'package:uyfi_network_intelligence/theme/theme.dart';
-import 'package:uyfi_network_intelligence/widgets/widgets.dart';
 import 'package:uyfi_network_intelligence/pages/devices/widgets/device_form.dart';
 import 'package:uyfi_network_intelligence/pages/devices/widgets/device_pluto_grid.dart';
 import 'package:uyfi_network_intelligence/pages/devices/widgets/device_mobile_card.dart';
@@ -33,47 +32,106 @@ class _DevicesPageState extends State<DevicesPage> {
       backgroundColor: theme.background,
       body: Column(
         children: [
-          // KPIs Section
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Wrap(
-              spacing: 16,
-              runSpacing: 16,
-              children: [
-                KPICard(
-                  title: 'Total Dispositivos',
-                  value: deviceProvider.totalDevices.toString(),
-                  icon: Icons.devices,
-                  color: theme.primary,
-                ),
-                KPICard(
-                  title: 'Online',
-                  value: deviceProvider.onlineDevices.toString(),
-                  icon: Icons.check_circle,
-                  color: theme.success,
-                  subtitle:
-                      '${((deviceProvider.onlineDevices / deviceProvider.totalDevices) * 100).toStringAsFixed(1)}%',
-                ),
-                KPICard(
-                  title: 'Offline',
-                  value: deviceProvider.offlineDevices.toString(),
-                  icon: Icons.cancel,
-                  color: theme.error,
-                  subtitle:
-                      '${((deviceProvider.offlineDevices / deviceProvider.totalDevices) * 100).toStringAsFixed(1)}%',
-                ),
-                KPICard(
-                  title: 'Health Score',
-                  value:
-                      '${(analyticsProvider.currentMetrics?.networkHealthScore ?? 0).toStringAsFixed(1)}%',
-                  icon: Icons.favorite,
-                  color: _getHealthColor(
-                      (analyticsProvider.currentMetrics?.networkHealthScore ??
-                          0),
-                      theme),
-                ),
-              ],
-            ),
+          // KPIs Section - Compact horizontal layout
+          Container(
+            padding: EdgeInsets.fromLTRB(
+                20, isMobile ? 16 : 20, 20, isMobile ? 12 : 16),
+            child: isMobile
+                ? Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      _buildCompactKPI(
+                        title: 'Total',
+                        value: deviceProvider.totalDevices.toString(),
+                        icon: Icons.devices,
+                        color: theme.primary,
+                        theme: theme,
+                      ),
+                      _buildCompactKPI(
+                        title: 'Online',
+                        value: deviceProvider.onlineDevices.toString(),
+                        icon: Icons.check_circle,
+                        color: theme.success,
+                        subtitle:
+                            '${((deviceProvider.onlineDevices / deviceProvider.totalDevices) * 100).toStringAsFixed(1)}%',
+                        theme: theme,
+                      ),
+                      _buildCompactKPI(
+                        title: 'Offline',
+                        value: deviceProvider.offlineDevices.toString(),
+                        icon: Icons.cancel,
+                        color: theme.error,
+                        subtitle:
+                            '${((deviceProvider.offlineDevices / deviceProvider.totalDevices) * 100).toStringAsFixed(1)}%',
+                        theme: theme,
+                      ),
+                      _buildCompactKPI(
+                        title: 'Health',
+                        value:
+                            '${(analyticsProvider.currentMetrics?.networkHealthScore ?? 0).toStringAsFixed(1)}%',
+                        icon: Icons.favorite,
+                        color: _getHealthColor(
+                            (analyticsProvider
+                                    .currentMetrics?.networkHealthScore ??
+                                0),
+                            theme),
+                        theme: theme,
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(
+                        child: _buildCompactKPI(
+                          title: 'Total Dispositivos',
+                          value: deviceProvider.totalDevices.toString(),
+                          icon: Icons.devices,
+                          color: theme.primary,
+                          theme: theme,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _buildCompactKPI(
+                          title: 'Online',
+                          value: deviceProvider.onlineDevices.toString(),
+                          icon: Icons.check_circle,
+                          color: theme.success,
+                          subtitle:
+                              '${((deviceProvider.onlineDevices / deviceProvider.totalDevices) * 100).toStringAsFixed(1)}%',
+                          theme: theme,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _buildCompactKPI(
+                          title: 'Offline',
+                          value: deviceProvider.offlineDevices.toString(),
+                          icon: Icons.cancel,
+                          color: theme.error,
+                          subtitle:
+                              '${((deviceProvider.offlineDevices / deviceProvider.totalDevices) * 100).toStringAsFixed(1)}%',
+                          theme: theme,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _buildCompactKPI(
+                          title: 'Health Score',
+                          value:
+                              '${(analyticsProvider.currentMetrics?.networkHealthScore ?? 0).toStringAsFixed(1)}%',
+                          icon: Icons.favorite,
+                          color: _getHealthColor(
+                              (analyticsProvider
+                                      .currentMetrics?.networkHealthScore ??
+                                  0),
+                              theme),
+                          theme: theme,
+                        ),
+                      ),
+                    ],
+                  ),
           ),
 
           // Action Bar
@@ -417,6 +475,93 @@ class _DevicesPageState extends State<DevicesPage> {
               foregroundColor: Colors.white,
             ),
             child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCompactKPI({
+    required String title,
+    required String value,
+    required IconData icon,
+    required Color color,
+    String? subtitle,
+    required AppTheme theme,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: theme.border, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: theme.textPrimary.withOpacity(0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          // Icon
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              icon,
+              color: color,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          // Content
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: theme.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      value,
+                      style: TextStyle(
+                        color: theme.textPrimary,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(width: 6),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          color: theme.textSecondary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),

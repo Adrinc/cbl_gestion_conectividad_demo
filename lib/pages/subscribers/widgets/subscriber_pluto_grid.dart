@@ -99,7 +99,7 @@ class _SubscriberPlutoGridState extends State<SubscriberPlutoGrid> {
         width: 160,
         renderer: (rendererContext) {
           final plan = rendererContext.cell.value as String;
-          final isBusiness = plan.toLowerCase().contains('business');
+          final isBusiness = plan.toLowerCase().contains('empresarial');
 
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 8),

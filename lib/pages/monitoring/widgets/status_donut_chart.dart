@@ -140,7 +140,7 @@ class StatusDonutChart extends StatelessWidget {
                         '$totalDevices',
                         style: TextStyle(
                           color: theme.textPrimary,
-                          fontSize: 32,
+                          fontSize: 24,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -148,7 +148,7 @@ class StatusDonutChart extends StatelessWidget {
                         'Dispositivos',
                         style: TextStyle(
                           color: theme.textSecondary,
-                          fontSize: 12,
+                          fontSize: 11,
                         ),
                       ),
                     ],
@@ -171,6 +171,8 @@ class StatusDonutChart extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                  animationDuration:
+                      0, // Sin animación para evitar disposed errors
                   enableTooltip: true,
                 ),
               ],

@@ -4,7 +4,6 @@ import '../../models/models.dart';
 import '../../providers/subscriber_provider.dart';
 import '../../theme/theme.dart';
 import '../../helpers/constants.dart';
-import '../../widgets/kpi_card.dart';
 import 'widgets/subscriber_form.dart';
 import 'widgets/subscriber_pluto_grid.dart';
 import 'widgets/subscriber_mobile_card.dart';
@@ -130,46 +129,101 @@ class _SubscribersPageState extends State<SubscribersPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // KPI Cards
-          Wrap(
-            spacing: 16,
-            runSpacing: 16,
-            children: [
-              KPICard(
-                title: 'Total Suscriptores',
-                value: totalSubscribers.toString(),
-                icon: Icons.people_outline,
-                color: theme.primary,
-                trend: null,
-              ),
-              KPICard(
-                title: 'Activos',
-                value:
-                    '$activeSubscribers (${totalSubscribers > 0 ? ((activeSubscribers / totalSubscribers * 100).toStringAsFixed(1)) : '0.0'}%)',
-                icon: Icons.check_circle_outline,
-                color: theme.success,
-                trend: null,
-              ),
-              KPICard(
-                title: 'Suspendidos',
-                value:
-                    '$suspendedSubscribers (${totalSubscribers > 0 ? ((suspendedSubscribers / totalSubscribers * 100).toStringAsFixed(1)) : '0.0'}%)',
-                icon: Icons.block,
-                color: theme.neutral,
-                trend: null,
-              ),
-              KPICard(
-                title: 'BW Total Asignado',
-                value: totalBandwidthAllocated >= 1000
-                    ? '${(totalBandwidthAllocated / 1000).toStringAsFixed(2)} Gbps'
-                    : '$totalBandwidthAllocated Mbps',
-                icon: Icons.speed,
-                color: theme.secondary,
-                trend: null,
-              ),
-            ],
+          // KPI Cards - Compact horizontal layout
+          Container(
+            padding: EdgeInsets.fromLTRB(0, 0, 0, isMobile ? 12 : 16),
+            child: isMobile
+                ? Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      _buildCompactKPI(
+                        title: 'Total',
+                        value: totalSubscribers.toString(),
+                        icon: Icons.people_outline,
+                        color: theme.primary,
+                        theme: theme,
+                      ),
+                      _buildCompactKPI(
+                        title: 'Activos',
+                        value: activeSubscribers.toString(),
+                        icon: Icons.check_circle_outline,
+                        color: theme.success,
+                        subtitle:
+                            '${totalSubscribers > 0 ? ((activeSubscribers / totalSubscribers * 100).toStringAsFixed(1)) : '0.0'}%',
+                        theme: theme,
+                      ),
+                      _buildCompactKPI(
+                        title: 'Suspendidos',
+                        value: suspendedSubscribers.toString(),
+                        icon: Icons.block,
+                        color: theme.neutral,
+                        subtitle:
+                            '${totalSubscribers > 0 ? ((suspendedSubscribers / totalSubscribers * 100).toStringAsFixed(1)) : '0.0'}%',
+                        theme: theme,
+                      ),
+                      _buildCompactKPI(
+                        title: 'BW Total',
+                        value: totalBandwidthAllocated >= 1000
+                            ? '${(totalBandwidthAllocated / 1000).toStringAsFixed(1)} Gbps'
+                            : '$totalBandwidthAllocated Mbps',
+                        icon: Icons.speed,
+                        color: theme.secondary,
+                        theme: theme,
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(
+                        child: _buildCompactKPI(
+                          title: 'Total Suscriptores',
+                          value: totalSubscribers.toString(),
+                          icon: Icons.people_outline,
+                          color: theme.primary,
+                          theme: theme,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _buildCompactKPI(
+                          title: 'Activos',
+                          value: activeSubscribers.toString(),
+                          icon: Icons.check_circle_outline,
+                          color: theme.success,
+                          subtitle:
+                              '${totalSubscribers > 0 ? ((activeSubscribers / totalSubscribers * 100).toStringAsFixed(1)) : '0.0'}%',
+                          theme: theme,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _buildCompactKPI(
+                          title: 'Suspendidos',
+                          value: suspendedSubscribers.toString(),
+                          icon: Icons.block,
+                          color: theme.neutral,
+                          subtitle:
+                              '${totalSubscribers > 0 ? ((suspendedSubscribers / totalSubscribers * 100).toStringAsFixed(1)) : '0.0'}%',
+                          theme: theme,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _buildCompactKPI(
+                          title: 'BW Total Asignado',
+                          value: totalBandwidthAllocated >= 1000
+                              ? '${(totalBandwidthAllocated / 1000).toStringAsFixed(2)} Gbps'
+                              : '$totalBandwidthAllocated Mbps',
+                          icon: Icons.speed,
+                          color: theme.secondary,
+                          theme: theme,
+                        ),
+                      ),
+                    ],
+                  ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
 
           // Action Bar
           Row(
@@ -257,6 +311,93 @@ class _SubscribersPageState extends State<SubscribersPage> {
                       theme,
                     )
                   : const SubscriberPlutoGrid(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCompactKPI({
+    required String title,
+    required String value,
+    required IconData icon,
+    required Color color,
+    String? subtitle,
+    required AppTheme theme,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: theme.border, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: theme.textPrimary.withOpacity(0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          // Icon
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              icon,
+              color: color,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          // Content
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: theme.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      value,
+                      style: TextStyle(
+                        color: theme.textPrimary,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(width: 6),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          color: theme.textSecondary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
             ),
           ),
         ],

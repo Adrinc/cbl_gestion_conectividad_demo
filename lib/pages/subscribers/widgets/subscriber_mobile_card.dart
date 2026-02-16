@@ -172,7 +172,7 @@ class SubscriberMobileCard extends StatelessWidget {
     final statusIcon = _getStatusIcon(subscriber.accountStatus);
 
     final isBusiness =
-        subscriber.servicePlan.toLowerCase().contains('business');
+        subscriber.servicePlan.toLowerCase().contains('empresarial');
 
     return Card(
       color: theme.surface,

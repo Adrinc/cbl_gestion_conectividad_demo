@@ -85,18 +85,22 @@ class DeviceProvider extends ChangeNotifier {
         'type': PlutoCell(value: device.type),
         'firmware': PlutoCell(value: device.firmware),
         'location': PlutoCell(value: device.locationId),
-        'subscriber': PlutoCell(value: device.subscriberId ?? 'Sin asignar'),
+        'subscriber': PlutoCell(value: device.subscriberId), // Puede ser null
         'status': PlutoCell(value: device.status),
         'ipAddress': PlutoCell(value: device.ipAddress ?? 'N/A'),
         'latency': PlutoCell(value: device.latency),
         'signal': PlutoCell(value: device.signalStrength),
-        'uptime': PlutoCell(value: device.uptimePercentage),
+        'uptime': PlutoCell(
+            value: device.uptimeSeconds), // Guardar segundos no porcentaje
         'downloadSpeed': PlutoCell(value: device.downloadSpeed),
         'uploadSpeed': PlutoCell(value: device.uploadSpeed),
         'packetLoss': PlutoCell(value: device.packetLoss),
         'bandwidthLimit': PlutoCell(value: device.bandwidthLimit),
         'lastHeartbeat': PlutoCell(value: device.lastHeartbeat),
-        '_device': PlutoCell(value: device), // Objeto completo oculto
+        'acciones': PlutoCell(
+            value: ''), // Columna de acciones (sin valor, solo renderers)
+        '_objeto': PlutoCell(
+            value: device), // Objeto completo oculto (mismo nombre que en grid)
       }));
     }
   }

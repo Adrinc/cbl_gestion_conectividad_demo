@@ -110,6 +110,8 @@ class ConsumptionChart extends StatelessWidget {
                         ),
                         borderColor: theme.secondary,
                         borderWidth: 2,
+                        animationDuration:
+                            0, // Sin animación para evitar disposed errors
                       ),
                     ],
                   ),

@@ -26,12 +26,31 @@ class _LiveMetricsPanelState extends State<LiveMetricsPanel>
   Timer? _updateTimer;
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
+  DeviceProvider? _deviceProvider; // Guardar referencia al provider
+  bool _isDisposed = false; // Flag para indicar si el widget está disposed
 
   double _currentNetworkLoad = 0;
   String _peakUsageTime = '';
   List<_DeviceMetric> _slowestDevices = [];
   List<_DeviceMetric> _highestConsumers = [];
   DateTime _lastUpdate = DateTime.now();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Guardar referencia segura al provider
+    if (_deviceProvider == null) {
+      _deviceProvider = context.read<DeviceProvider>();
+      // Inicializar datos la primera vez
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_isDisposed && mounted) {
+          setState(() {
+            _updateMetrics();
+          });
+        }
+      });
+    }
+  }
 
   @override
   void initState() {
@@ -47,28 +66,31 @@ class _LiveMetricsPanelState extends State<LiveMetricsPanel>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
 
-    // Inicializar datos
-    _updateMetrics();
-
     // Actualizar cada 5 segundos
     _updateTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
-      if (mounted) {
-        setState(() {
-          _updateMetrics();
-        });
+      if (_isDisposed || !mounted) {
+        timer.cancel();
+        return;
       }
+      setState(() {
+        _updateMetrics();
+      });
     });
   }
 
   @override
   void dispose() {
+    _isDisposed = true; // Marcar como disposed PRIMERO
     _updateTimer?.cancel();
+    _pulseController.stop(); // Detener animación ANTES de disponer
     _pulseController.dispose();
     super.dispose();
   }
 
   void _updateMetrics() {
-    final deviceProvider = context.read<DeviceProvider>();
+    if (_isDisposed || !mounted || _deviceProvider == null) return;
+
+    final deviceProvider = _deviceProvider!;
     final random = Random();
 
     // Simular network load (40-95%)
@@ -281,87 +303,88 @@ class _LiveMetricsPanelState extends State<LiveMetricsPanel>
           ),
           const SizedBox(height: 16),
 
-          // Metrics Grid
-          Expanded(
-            child: GridView.count(
-              crossAxisCount: 2,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
-              childAspectRatio: 1.2,
-              children: [
-                // Current Network Load
-                _buildMetricCard(
-                  title: 'Carga de Red Actual',
-                  icon: Icons.network_check,
-                  theme: theme,
-                  content: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${_currentNetworkLoad.toStringAsFixed(1)}%',
-                        style: TextStyle(
-                          color: loadColor,
-                          fontSize: 32,
-                          fontWeight: FontWeight.w700,
-                        ),
+          // Metrics Grid - Sin Expanded para evitar scroll interno
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            crossAxisSpacing: 16,
+            mainAxisSpacing: 16,
+            childAspectRatio:
+                1.8, // Más ancho que alto para contenedores compactos
+            children: [
+              // Current Network Load
+              _buildMetricCard(
+                title: 'Carga de Red Actual',
+                icon: Icons.network_check,
+                theme: theme,
+                content: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${_currentNetworkLoad.toStringAsFixed(1)}%',
+                      style: TextStyle(
+                        color: loadColor,
+                        fontSize: 32,
+                        fontWeight: FontWeight.w700,
                       ),
-                      const SizedBox(height: 8),
-                      LinearProgressIndicator(
-                        value: _currentNetworkLoad / 100,
-                        backgroundColor: theme.border,
-                        valueColor: AlwaysStoppedAnimation<Color>(loadColor),
-                        minHeight: 6,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 8),
+                    LinearProgressIndicator(
+                      value: _currentNetworkLoad / 100,
+                      backgroundColor: theme.border,
+                      valueColor: AlwaysStoppedAnimation<Color>(loadColor),
+                      minHeight: 6,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ],
                 ),
+              ),
 
-                // Peak Usage Time
-                _buildMetricCard(
-                  title: 'Hora Pico de Uso',
-                  icon: Icons.schedule,
-                  theme: theme,
-                  content: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _peakUsageTime,
-                        style: TextStyle(
-                          color: theme.textPrimary,
-                          fontSize: 32,
-                          fontWeight: FontWeight.w700,
-                        ),
+              // Peak Usage Time
+              _buildMetricCard(
+                title: 'Hora Pico de Uso',
+                icon: Icons.schedule,
+                theme: theme,
+                content: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _peakUsageTime,
+                      style: TextStyle(
+                        color: theme.textPrimary,
+                        fontSize: 32,
+                        fontWeight: FontWeight.w700,
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Mayor tráfico de red',
-                        style: TextStyle(
-                          color: theme.textSecondary,
-                          fontSize: 12,
-                        ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Mayor tráfico de red',
+                      style: TextStyle(
+                        color: theme.textSecondary,
+                        fontSize: 12,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
+              ),
 
-                // Slowest Devices
-                _buildMetricCard(
-                  title: 'Dispositivos Más Lentos',
-                  icon: Icons.slow_motion_video,
-                  theme: theme,
-                  content: _buildDeviceList(_slowestDevices, theme),
-                ),
+              // Slowest Devices
+              _buildMetricCard(
+                title: 'Dispositivos Más Lentos',
+                icon: Icons.slow_motion_video,
+                theme: theme,
+                content: _buildDeviceList(_slowestDevices, theme),
+              ),
 
-                // Highest Consumers
-                _buildMetricCard(
-                  title: 'Mayores Consumidores',
-                  icon: Icons.trending_up,
-                  theme: theme,
-                  content: _buildDeviceList(_highestConsumers, theme),
-                ),
-              ],
-            ),
+              // Highest Consumers
+              _buildMetricCard(
+                title: 'Mayores Consumidores',
+                icon: Icons.trending_up,
+                theme: theme,
+                content: _buildDeviceList(_highestConsumers, theme),
+              ),
+            ],
           ),
         ],
       ),

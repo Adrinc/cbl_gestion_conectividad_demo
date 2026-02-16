@@ -158,6 +158,8 @@ class DeviceTypePerformanceChart extends StatelessWidget {
                         borderRadius: const BorderRadius.vertical(
                           top: Radius.circular(4),
                         ),
+                        animationDuration:
+                            0, // Sin animación para evitar disposed errors
                       ),
                       LineSeries<_DevicePerformance, String>(
                         dataSource: topPerformers,
@@ -177,6 +179,8 @@ class DeviceTypePerformanceChart extends StatelessWidget {
                           height: 8,
                           width: 8,
                         ),
+                        animationDuration:
+                            0, // Sin animación para evitar disposed errors
                       ),
                     ],
                   ),

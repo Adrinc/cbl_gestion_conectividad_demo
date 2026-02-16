@@ -125,6 +125,8 @@ class LatencyChart extends StatelessWidget {
                     textStyle:
                         TextStyle(color: theme.textSecondary, fontSize: 10),
                   ),
+                  animationDuration:
+                      0, // Sin animación para evitar disposed errors
                 ),
               ],
               tooltipBehavior: TooltipBehavior(

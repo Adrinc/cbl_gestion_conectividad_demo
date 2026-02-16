@@ -22,6 +22,18 @@ void main() async {
 
   GoRouter.optionURLReflectsImperativeAPIs = true;
 
+  // Suprimir error cosmético interno de Syncfusion Charts
+  // (RenderChartFadeTransition disposal al navegar entre páginas)
+  FlutterError.onError = (FlutterErrorDetails details) {
+    final message = details.toString();
+    if (message.contains('RenderChartFadeTransition') ||
+        message.contains('RenderChartPlotArea') ||
+        (message.contains('disposed') && message.contains('Chart'))) {
+      return; // Error cosmético interno de Syncfusion - ignorar
+    }
+    FlutterError.presentError(details);
+  };
+
   runApp(
     MultiProvider(
       providers: [

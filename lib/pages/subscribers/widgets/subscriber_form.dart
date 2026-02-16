@@ -43,16 +43,16 @@ class _SubscriberFormDialogState extends State<SubscriberFormDialog> {
   String? _selectedServicePlan;
   String? _selectedAccountStatus;
 
-  // Service Plans disponibles
+  // Service Plans disponibles (deben coincidir con mock_data.dart)
   final List<String> _servicePlans = [
-    'Residential 50Mbps',
-    'Residential 100Mbps',
-    'Residential 200Mbps',
-    'Residential 500Mbps',
-    'Business 500Mbps',
-    'Business 1Gbps',
-    'Business 2.5Gbps',
-    'Business 10Gbps',
+    'Residencial Básico',
+    'Residencial Estándar',
+    'Residencial Premium',
+    'Residencial Ultra',
+    'Empresarial Básico',
+    'Empresarial Estándar',
+    'Empresarial Premium',
+    'Empresarial Enterprise',
   ];
 
   // Account Status opciones

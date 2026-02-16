@@ -134,6 +134,8 @@ class ThroughputChart extends StatelessWidget {
                     height: 6,
                     width: 6,
                   ),
+                  animationDuration:
+                      0, // Sin animación para evitar disposed errors
                 ),
                 // Upload Speed
                 LineSeries<_ThroughputData, String>(
@@ -152,6 +154,8 @@ class ThroughputChart extends StatelessWidget {
                     height: 6,
                     width: 6,
                   ),
+                  animationDuration:
+                      0, // Sin animación para evitar disposed errors
                 ),
               ],
               tooltipBehavior: TooltipBehavior(

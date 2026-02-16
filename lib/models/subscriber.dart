@@ -6,7 +6,7 @@ class Subscriber {
   final String email;
   final String? phone;
   final String accountStatus; // 'active' | 'suspended' | 'limited'
-  final String servicePlan; // 'Residential 50Mbps', 'Business 1Gbps', etc.
+  final String servicePlan; // 'Residencial Básico', 'Empresarial Premium', etc.
   final int bandwidthLimit; // Mbps
   final List<String> deviceIds; // Assigned devices
   final DateTime createdAt;
@@ -43,8 +43,8 @@ class Subscriber {
 
   /// Get service tier
   String get serviceTier {
-    if (servicePlan.toLowerCase().contains('business') ||
-        servicePlan.toLowerCase().contains('empresarial')) {
+    if (servicePlan.toLowerCase().contains('empresarial') ||
+        servicePlan.toLowerCase().contains('business')) {
       return 'business';
     }
     return 'residential';
