@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pluto_grid/pluto_grid.dart';
 import 'package:uyfi_network_intelligence/data/mock_data.dart';
 import 'package:uyfi_network_intelligence/models/models.dart';
 
@@ -6,6 +7,7 @@ import 'package:uyfi_network_intelligence/models/models.dart';
 /// Maneja alerts, resolución, filtros y creación de nuevas alertas
 class AlertProvider extends ChangeNotifier {
   List<Alert> _alerts = [];
+  List<PlutoRow> alertRows = []; // Rows para PlutoGrid
 
   // Filtros
   String _severityFilter = 'all'; // 'all', 'info', 'warning', 'critical'
@@ -72,7 +74,31 @@ class AlertProvider extends ChangeNotifier {
   /// Inicializar provider cargando datos desde MockData
   Future<void> initialize() async {
     _alerts = List.from(MockData.alerts);
+    _buildAlertRows(); // Construir rows para PlutoGrid
     notifyListeners();
+  }
+
+  /// Construir PlutoRows para PlutoGrid
+  void _buildAlertRows() {
+    alertRows.clear();
+
+    for (Alert alert in _alerts) {
+      alertRows.add(PlutoRow(cells: {
+        'id': PlutoCell(value: alert.id),
+        'severity': PlutoCell(value: alert.severity),
+        'type': PlutoCell(value: alert.type),
+        'deviceId': PlutoCell(value: alert.deviceId),
+        'location': PlutoCell(value: ''), // Se calcula en renderer
+        'message': PlutoCell(value: alert.message),
+        'timestamp': PlutoCell(value: alert.timestamp),
+        'resolved': PlutoCell(value: alert.resolved),
+        'resolvedAt': PlutoCell(value: alert.resolvedAt),
+        'resolvedBy': PlutoCell(value: alert.resolvedBy ?? ''),
+        'notes': PlutoCell(value: alert.notes ?? ''),
+        'acciones': PlutoCell(value: ''), // Columna de acciones
+        '_objeto': PlutoCell(value: alert), // Objeto completo oculto
+      }));
+    }
   }
 
   /// Resolver alert
@@ -86,6 +112,7 @@ class AlertProvider extends ChangeNotifier {
         resolvedBy: resolvedBy ?? 'Admin',
         notes: notes,
       );
+      _buildAlertRows(); // Reconstruir rows
       notifyListeners();
     }
   }
@@ -93,6 +120,7 @@ class AlertProvider extends ChangeNotifier {
   /// Descartar/eliminar alert
   Future<void> dismissAlert(String alertId) async {
     _alerts.removeWhere((a) => a.id == alertId);
+    _buildAlertRows(); // Reconstruir rows
     notifyListeners();
   }
 
@@ -114,6 +142,7 @@ class AlertProvider extends ChangeNotifier {
     );
 
     _alerts.insert(0, newAlert); // Agregar al inicio
+    _buildAlertRows(); // Reconstruir rows
     notifyListeners();
   }
 

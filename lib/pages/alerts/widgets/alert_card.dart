@@ -578,11 +578,11 @@ class AlertCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: alert.resolved
-                        ? theme.neutral.withOpacity(0.15)
-                        : theme.success.withOpacity(0.15),
+                        ? theme.success.withOpacity(0.15)
+                        : theme.error.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: alert.resolved ? theme.neutral : theme.success,
+                      color: alert.resolved ? theme.success : theme.error,
                     ),
                   ),
                   child: Row(
@@ -591,13 +591,13 @@ class AlertCard extends StatelessWidget {
                       Icon(
                         alert.resolved ? Icons.check_circle : Icons.cancel,
                         size: 14,
-                        color: alert.resolved ? theme.neutral : theme.success,
+                        color: alert.resolved ? theme.success : theme.error,
                       ),
                       const SizedBox(width: 6),
                       Text(
                         alert.resolved ? 'Resuelta' : 'Activa',
                         style: TextStyle(
-                          color: alert.resolved ? theme.neutral : theme.success,
+                          color: alert.resolved ? theme.success : theme.error,
                           fontWeight: FontWeight.w600,
                           fontSize: 12,
                         ),

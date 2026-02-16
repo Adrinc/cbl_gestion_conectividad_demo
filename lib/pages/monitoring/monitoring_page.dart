@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../providers/device_provider.dart';
 import '../../theme/theme.dart';
 import '../../helpers/constants.dart';
+import 'widgets/compact_kpi_card.dart';
 import 'widgets/latency_chart.dart';
 import 'widgets/throughput_chart.dart';
 import 'widgets/top_devices_chart.dart';
@@ -95,77 +96,69 @@ class _MonitoringPageState extends State<MonitoringPage> {
                     spacing: 12,
                     runSpacing: 12,
                     children: [
-                      _buildCompactKPI(
+                      CompactKpiCard(
                         title: 'Latencia',
                         value: '${avgLatency.toStringAsFixed(1)} ms',
                         icon: Icons.schedule,
                         color: _getLatencyColor(avgLatency),
-                        theme: theme,
                       ),
-                      _buildCompactKPI(
+                      CompactKpiCard(
                         title: 'Throughput',
                         value: '${avgThroughput.toStringAsFixed(0)} Mbps',
                         icon: Icons.speed,
                         color: theme.secondary,
-                        theme: theme,
                       ),
-                      _buildCompactKPI(
+                      CompactKpiCard(
                         title: 'Packet Loss',
                         value: '${avgPacketLoss.toStringAsFixed(2)}%',
                         icon: Icons.error_outline,
                         color: _getPacketLossColor(avgPacketLoss),
-                        theme: theme,
                       ),
-                      _buildCompactKPI(
+                      CompactKpiCard(
                         title: 'Activos',
                         value: '$activeDevices',
                         icon: Icons.devices,
                         color: theme.success,
-                        theme: theme,
                       ),
                     ],
                   )
                 : Row(
                     children: [
                       Expanded(
-                        child: _buildCompactKPI(
+                        child: CompactKpiCard(
                           title: 'Latencia Promedio',
                           value: '${avgLatency.toStringAsFixed(1)}',
                           icon: Icons.schedule,
                           color: _getLatencyColor(avgLatency),
                           subtitle: ' ms',
-                          theme: theme,
                         ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
-                        child: _buildCompactKPI(
+                        child: CompactKpiCard(
                           title: 'Throughput Promedio',
                           value: '${avgThroughput.toStringAsFixed(0)}',
                           icon: Icons.speed,
                           color: theme.secondary,
                           subtitle: ' Mbps',
-                          theme: theme,
                         ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
-                        child: _buildCompactKPI(
+                        child: CompactKpiCard(
                           title: 'Packet Loss',
                           value: '${avgPacketLoss.toStringAsFixed(2)}%',
                           icon: Icons.error_outline,
                           color: _getPacketLossColor(avgPacketLoss),
-                          theme: theme,
                         ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
-                        child: _buildCompactKPI(
+                        child: CompactKpiCard(
                           title: 'Dispositivos Activos',
                           value: '$activeDevices',
                           icon: Icons.devices,
                           color: theme.success,
-                          theme: theme,
                         ),
                       ),
                     ],
@@ -187,6 +180,16 @@ class _MonitoringPageState extends State<MonitoringPage> {
   Widget _buildDesktopLayout() {
     return Column(
       children: [
+        // Live Metrics Panel (expandible)
+        _buildExpandableSection(
+          title: 'Métricas en Tiempo Real',
+          icon: Icons.sensors,
+          isExpanded: _liveMetricsExpanded,
+          onToggle: () =>
+              setState(() => _liveMetricsExpanded = !_liveMetricsExpanded),
+          child: const LiveMetricsPanel(),
+        ),
+        const SizedBox(height: 16),
         // Latencia Chart (expandible)
         _buildExpandableSection(
           title: 'Histórico de Latencia (24h)',
@@ -228,7 +231,13 @@ class _MonitoringPageState extends State<MonitoringPage> {
           child: const SizedBox(height: 350, child: StatusDonutChart()),
         ),
         const SizedBox(height: 16),
+      ],
+    );
+  }
 
+  Widget _buildMobileLayout() {
+    return Column(
+      children: [
         // Live Metrics Panel (expandible)
         _buildExpandableSection(
           title: 'Métricas en Tiempo Real',
@@ -239,13 +248,6 @@ class _MonitoringPageState extends State<MonitoringPage> {
           child: const LiveMetricsPanel(),
         ),
         const SizedBox(height: 16),
-      ],
-    );
-  }
-
-  Widget _buildMobileLayout() {
-    return Column(
-      children: [
         // Latencia Chart (expandible)
         _buildExpandableSection(
           title: 'Histórico de Latencia (24h)',
@@ -285,17 +287,6 @@ class _MonitoringPageState extends State<MonitoringPage> {
           isExpanded: _statusExpanded,
           onToggle: () => setState(() => _statusExpanded = !_statusExpanded),
           child: const SizedBox(height: 350, child: StatusDonutChart()),
-        ),
-        const SizedBox(height: 16),
-
-        // Live Metrics Panel (expandible)
-        _buildExpandableSection(
-          title: 'Métricas en Tiempo Real',
-          icon: Icons.sensors,
-          isExpanded: _liveMetricsExpanded,
-          onToggle: () =>
-              setState(() => _liveMetricsExpanded = !_liveMetricsExpanded),
-          child: const LiveMetricsPanel(),
         ),
         const SizedBox(height: 16),
       ],
@@ -369,84 +360,6 @@ class _MonitoringPageState extends State<MonitoringPage> {
               ),
               child: child,
             ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCompactKPI({
-    required String title,
-    required String value,
-    required IconData icon,
-    required Color color,
-    String? subtitle,
-    required AppTheme theme,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: theme.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: theme.border, width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: theme.textPrimary.withOpacity(0.03),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: theme.textSecondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    Text(
-                      value,
-                      style: TextStyle(
-                        color: theme.textPrimary,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    if (subtitle != null)
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          color: theme.textSecondary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
