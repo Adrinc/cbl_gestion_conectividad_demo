@@ -122,12 +122,12 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     // Mostrar splash screen mientras se inicializan los providers
     if (!_initialized) {
-      return MaterialApp(
+      return const MaterialApp(
         home: Scaffold(
           body: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
+              children: [
                 CircularProgressIndicator(),
                 SizedBox(height: 20),
                 Text(

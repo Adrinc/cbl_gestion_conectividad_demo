@@ -28,6 +28,8 @@ class CompactKpiCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth <= 400; // Smartphones pequeños
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -51,7 +53,7 @@ class CompactKpiCard extends StatelessWidget {
               color: color.withOpacity(0.12),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon, color: color, size: 20),
+            child: Icon(icon, color: color, size: isSmallScreen ? 18 : 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -63,7 +65,7 @@ class CompactKpiCard extends StatelessWidget {
                   title,
                   style: TextStyle(
                     color: theme.textSecondary,
-                    fontSize: 12,
+                    fontSize: isSmallScreen ? 11 : 12,
                     fontWeight: FontWeight.w500,
                   ),
                   maxLines: 1,
@@ -72,21 +74,29 @@ class CompactKpiCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Row(
                   children: [
-                    Text(
-                      value,
-                      style: TextStyle(
-                        color: theme.textPrimary,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
+                    Flexible(
+                      child: Text(
+                        value,
+                        style: TextStyle(
+                          color: theme.textPrimary,
+                          fontSize: isSmallScreen ? 18 : 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (subtitle != null)
-                      Text(
-                        subtitle!,
-                        style: TextStyle(
-                          color: theme.textSecondary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                      Flexible(
+                        child: Text(
+                          subtitle!,
+                          style: TextStyle(
+                            color: theme.textSecondary,
+                            fontSize: isSmallScreen ? 11 : 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                   ],

@@ -28,110 +28,205 @@ class _DevicesPageState extends State<DevicesPage> {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= mobileSize;
 
+    // KPI widgets reutilizables
+    final kpiWidgets = [
+      _buildCompactKPI(
+        title: isMobile ? 'Total' : 'Total Dispositivos',
+        value: deviceProvider.totalDevices.toString(),
+        icon: Icons.devices,
+        color: theme.primary,
+        theme: theme,
+      ),
+      _buildCompactKPI(
+        title: 'Online',
+        value: deviceProvider.onlineDevices.toString(),
+        icon: Icons.check_circle,
+        color: theme.success,
+        subtitle:
+            '${((deviceProvider.onlineDevices / deviceProvider.totalDevices) * 100).toStringAsFixed(1)}%',
+        theme: theme,
+      ),
+      _buildCompactKPI(
+        title: 'Offline',
+        value: deviceProvider.offlineDevices.toString(),
+        icon: Icons.cancel,
+        color: theme.error,
+        subtitle:
+            '${((deviceProvider.offlineDevices / deviceProvider.totalDevices) * 100).toStringAsFixed(1)}%',
+        theme: theme,
+      ),
+      _buildCompactKPI(
+        title: isMobile ? 'Health' : 'Health Score',
+        value:
+            '${(analyticsProvider.currentMetrics?.networkHealthScore ?? 0).toStringAsFixed(1)}%',
+        icon: Icons.favorite,
+        color: _getHealthColor(
+            (analyticsProvider.currentMetrics?.networkHealthScore ?? 0), theme),
+        theme: theme,
+      ),
+    ];
+
+    // En móvil: todo scrolleable (KPIs + contenido)
+    // En desktop: KPIs sticky arriba + contenido scrolleable
+    if (isMobile) {
+      return Scaffold(
+        backgroundColor: theme.background,
+        body: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // KPIs en 2x2 grid para móvil
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: kpiWidgets[0]),
+                        const SizedBox(width: 10),
+                        Expanded(child: kpiWidgets[1]),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(child: kpiWidgets[2]),
+                        const SizedBox(width: 10),
+                        Expanded(child: kpiWidgets[3]),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              // Action Bar
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                child: Row(
+                  children: [
+                    // Add Device Button
+                    ElevatedButton.icon(
+                      onPressed: () => _showAddDeviceDialog(context),
+                      icon: const Icon(Icons.add_circle_outline),
+                      label: const Text('Agregar Dispositivo'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: theme.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 24, vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+
+                    // Export CSV Button
+                    OutlinedButton.icon(
+                      onPressed: () => _handleExportCSV(context),
+                      icon: const Icon(Icons.download_outlined),
+                      label: const Text('Exportar CSV'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: theme.primary,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 24, vertical: 16),
+                        side: BorderSide(color: theme.primary),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Mobile Filters
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                child: Row(
+                  children: [
+                    // Status Filter
+                    Expanded(
+                      child: _buildMobileFilterDropdown(
+                        label: 'Estado',
+                        value: _selectedStatusFilter,
+                        items: const [
+                          DropdownMenuItem(value: 'all', child: Text('Todos')),
+                          DropdownMenuItem(
+                              value: 'online', child: Text('Online')),
+                          DropdownMenuItem(
+                              value: 'offline', child: Text('Offline')),
+                          DropdownMenuItem(
+                              value: 'degraded', child: Text('Degradado')),
+                          DropdownMenuItem(
+                              value: 'suspended', child: Text('Suspendido')),
+                        ],
+                        onChanged: (value) {
+                          setState(() {
+                            _selectedStatusFilter = value!;
+                          });
+                        },
+                        theme: theme,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+
+                    // Type Filter
+                    Expanded(
+                      child: _buildMobileFilterDropdown(
+                        label: 'Tipo',
+                        value: _selectedTypeFilter,
+                        items: const [
+                          DropdownMenuItem(value: 'all', child: Text('Todos')),
+                          DropdownMenuItem(
+                              value: 'residential', child: Text('Residencial')),
+                          DropdownMenuItem(
+                              value: 'business', child: Text('Empresarial')),
+                        ],
+                        onChanged: (value) {
+                          setState(() {
+                            _selectedTypeFilter = value!;
+                          });
+                        },
+                        theme: theme,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Device List/Grid (sin Expanded en móvil)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                child: _buildMobileCardList(),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Desktop: KPIs sticky + contenido scrolleable
     return Scaffold(
       backgroundColor: theme.background,
       body: Column(
         children: [
-          // KPIs Section - Compact horizontal layout
+          // KPIs Section - Sticky en desktop
           Container(
-            padding: EdgeInsets.fromLTRB(
-                20, isMobile ? 16 : 20, 20, isMobile ? 12 : 16),
-            child: isMobile
-                ? Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      _buildCompactKPI(
-                        title: 'Total',
-                        value: deviceProvider.totalDevices.toString(),
-                        icon: Icons.devices,
-                        color: theme.primary,
-                        theme: theme,
-                      ),
-                      _buildCompactKPI(
-                        title: 'Online',
-                        value: deviceProvider.onlineDevices.toString(),
-                        icon: Icons.check_circle,
-                        color: theme.success,
-                        subtitle:
-                            '${((deviceProvider.onlineDevices / deviceProvider.totalDevices) * 100).toStringAsFixed(1)}%',
-                        theme: theme,
-                      ),
-                      _buildCompactKPI(
-                        title: 'Offline',
-                        value: deviceProvider.offlineDevices.toString(),
-                        icon: Icons.cancel,
-                        color: theme.error,
-                        subtitle:
-                            '${((deviceProvider.offlineDevices / deviceProvider.totalDevices) * 100).toStringAsFixed(1)}%',
-                        theme: theme,
-                      ),
-                      _buildCompactKPI(
-                        title: 'Health',
-                        value:
-                            '${(analyticsProvider.currentMetrics?.networkHealthScore ?? 0).toStringAsFixed(1)}%',
-                        icon: Icons.favorite,
-                        color: _getHealthColor(
-                            (analyticsProvider
-                                    .currentMetrics?.networkHealthScore ??
-                                0),
-                            theme),
-                        theme: theme,
-                      ),
-                    ],
-                  )
-                : Row(
-                    children: [
-                      Expanded(
-                        child: _buildCompactKPI(
-                          title: 'Total Dispositivos',
-                          value: deviceProvider.totalDevices.toString(),
-                          icon: Icons.devices,
-                          color: theme.primary,
-                          theme: theme,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: _buildCompactKPI(
-                          title: 'Online',
-                          value: deviceProvider.onlineDevices.toString(),
-                          icon: Icons.check_circle,
-                          color: theme.success,
-                          subtitle:
-                              '${((deviceProvider.onlineDevices / deviceProvider.totalDevices) * 100).toStringAsFixed(1)}%',
-                          theme: theme,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: _buildCompactKPI(
-                          title: 'Offline',
-                          value: deviceProvider.offlineDevices.toString(),
-                          icon: Icons.cancel,
-                          color: theme.error,
-                          subtitle:
-                              '${((deviceProvider.offlineDevices / deviceProvider.totalDevices) * 100).toStringAsFixed(1)}%',
-                          theme: theme,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: _buildCompactKPI(
-                          title: 'Health Score',
-                          value:
-                              '${(analyticsProvider.currentMetrics?.networkHealthScore ?? 0).toStringAsFixed(1)}%',
-                          icon: Icons.favorite,
-                          color: _getHealthColor(
-                              (analyticsProvider
-                                      .currentMetrics?.networkHealthScore ??
-                                  0),
-                              theme),
-                          theme: theme,
-                        ),
-                      ),
-                    ],
-                  ),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            child: Row(
+              children: [
+                Expanded(child: kpiWidgets[0]),
+                const SizedBox(width: 16),
+                Expanded(child: kpiWidgets[1]),
+                const SizedBox(width: 16),
+                Expanded(child: kpiWidgets[2]),
+                const SizedBox(width: 16),
+                Expanded(child: kpiWidgets[3]),
+              ],
+            ),
           ),
 
           // Action Bar
@@ -174,104 +269,45 @@ class _DevicesPageState extends State<DevicesPage> {
 
                 const Spacer(),
 
-                // Bulk Actions (Desktop only)
-                if (!isMobile) ...[
-                  OutlinedButton.icon(
-                    onPressed: () => _handleBulkSuspend(context),
-                    icon: const Icon(Icons.block, size: 18),
-                    label: const Text('Suspender Seleccionados'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: theme.neutral,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 16),
-                      side: BorderSide(color: theme.neutral),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+                // Bulk Actions
+                OutlinedButton.icon(
+                  onPressed: () => _handleBulkSuspend(context),
+                  icon: const Icon(Icons.block, size: 18),
+                  label: const Text('Suspender Seleccionados'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: theme.neutral,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 16),
+                    side: BorderSide(color: theme.neutral),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  OutlinedButton.icon(
-                    onPressed: () => _handleBulkReboot(context),
-                    icon: const Icon(Icons.refresh, size: 18),
-                    label: const Text('Reiniciar Seleccionados'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: theme.secondary,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 16),
-                      side: BorderSide(color: theme.secondary),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+                ),
+                const SizedBox(width: 12),
+                OutlinedButton.icon(
+                  onPressed: () => _handleBulkReboot(context),
+                  icon: const Icon(Icons.refresh, size: 18),
+                  label: const Text('Reiniciar Seleccionados'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: theme.secondary,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 16),
+                    side: BorderSide(color: theme.secondary),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                ],
+                ),
               ],
             ),
           ),
 
-          // Mobile Filters
-          if (isMobile)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Row(
-                children: [
-                  // Status Filter
-                  Expanded(
-                    child: _buildMobileFilterDropdown(
-                      label: 'Estado',
-                      value: _selectedStatusFilter,
-                      items: const [
-                        DropdownMenuItem(value: 'all', child: Text('Todos')),
-                        DropdownMenuItem(
-                            value: 'online', child: Text('Online')),
-                        DropdownMenuItem(
-                            value: 'offline', child: Text('Offline')),
-                        DropdownMenuItem(
-                            value: 'degraded', child: Text('Degradado')),
-                        DropdownMenuItem(
-                            value: 'suspended', child: Text('Suspendido')),
-                      ],
-                      onChanged: (value) {
-                        setState(() {
-                          _selectedStatusFilter = value!;
-                        });
-                      },
-                      theme: theme,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-
-                  // Type Filter
-                  Expanded(
-                    child: _buildMobileFilterDropdown(
-                      label: 'Tipo',
-                      value: _selectedTypeFilter,
-                      items: const [
-                        DropdownMenuItem(value: 'all', child: Text('Todos')),
-                        DropdownMenuItem(
-                            value: 'residential', child: Text('Residencial')),
-                        DropdownMenuItem(
-                            value: 'business', child: Text('Empresarial')),
-                      ],
-                      onChanged: (value) {
-                        setState(() {
-                          _selectedTypeFilter = value!;
-                        });
-                      },
-                      theme: theme,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-          // Device List/Grid
+          // Device Grid (PlutoGrid)
           Expanded(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-              child:
-                  isMobile ? _buildMobileCardList() : const DevicePlutoGrid(),
+              child: const DevicePlutoGrid(),
             ),
           ),
         ],
@@ -323,9 +359,15 @@ class _DevicesPageState extends State<DevicesPage> {
     }
 
     return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(16),
       itemCount: filteredDevices.length,
       itemBuilder: (context, index) {
-        return DeviceMobileCard(device: filteredDevices[index]);
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: DeviceMobileCard(device: filteredDevices[index]),
+        );
       },
     );
   }

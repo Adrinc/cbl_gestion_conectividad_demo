@@ -126,6 +126,8 @@ class _SubscribersPageState extends State<SubscribersPage> {
     }
 
     return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       itemCount: filteredSubscribers.length,
       itemBuilder: (context, index) {
@@ -182,106 +184,150 @@ class _SubscribersPageState extends State<SubscribersPage> {
     final suspendedSubscribers = subscriberProvider.suspendedSubscribers;
     final totalBandwidthAllocated = subscriberProvider.totalBandwidthAllocated;
 
+    // KPI widgets reutilizables
+    final kpiWidgets = [
+      _buildCompactKPI(
+        title: isMobile ? 'Total' : 'Total Suscriptores',
+        value: totalSubscribers.toString(),
+        icon: Icons.people_outline,
+        color: theme.primary,
+        theme: theme,
+      ),
+      _buildCompactKPI(
+        title: 'Activos',
+        value: activeSubscribers.toString(),
+        icon: Icons.check_circle_outline,
+        color: theme.success,
+        subtitle:
+            '${totalSubscribers > 0 ? ((activeSubscribers / totalSubscribers * 100).toStringAsFixed(1)) : '0.0'}%',
+        theme: theme,
+      ),
+      _buildCompactKPI(
+        title: 'Suspendidos',
+        value: suspendedSubscribers.toString(),
+        icon: Icons.block,
+        color: theme.neutral,
+        subtitle:
+            '${totalSubscribers > 0 ? ((suspendedSubscribers / totalSubscribers * 100).toStringAsFixed(1)) : '0.0'}%',
+        theme: theme,
+      ),
+      _buildCompactKPI(
+        title: isMobile ? 'BW Total' : 'BW Total Asignado',
+        value: totalBandwidthAllocated >= 1000
+            ? '${(totalBandwidthAllocated / 1000).toStringAsFixed(isMobile ? 1 : 2)} Gbps'
+            : '$totalBandwidthAllocated Mbps',
+        icon: Icons.speed,
+        color: theme.secondary,
+        theme: theme,
+      ),
+    ];
+
+    // En móvil: todo scrolleable (KPIs + contenido)
+    // En desktop: KPIs sticky arriba + contenido scrolleable
+    if (isMobile) {
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // KPIs en 2x2 grid para móvil
+              Row(
+                children: [
+                  Expanded(child: kpiWidgets[0]),
+                  const SizedBox(width: 10),
+                  Expanded(child: kpiWidgets[1]),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(child: kpiWidgets[2]),
+                  const SizedBox(width: 10),
+                  Expanded(child: kpiWidgets[3]),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Action Bar
+              Row(
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: _showAddSubscriberDialog,
+                    icon: const Icon(Icons.person_add, size: 18),
+                    label: const Text('Agregar Suscriptor'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: theme.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Mobile Filters
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _buildMobileFilterDropdown(
+                        'Estado',
+                        _selectedStatusFilter,
+                        [
+                          {'value': 'all', 'label': 'Todos'},
+                          {'value': 'active', 'label': 'Activos'},
+                          {'value': 'suspended', 'label': 'Suspendidos'},
+                          {'value': 'limited', 'label': 'Limitados'},
+                        ],
+                        (value) {
+                          setState(
+                              () => _selectedStatusFilter = value ?? 'all');
+                        },
+                        theme,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Subscriber Cards (sin Expanded en móvil)
+              _buildMobileCardList(
+                subscriberProvider.subscribers,
+                theme,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Desktop: KPIs sticky + contenido scrolleable
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // KPI Cards - Compact horizontal layout
-          Container(
-            padding: EdgeInsets.fromLTRB(0, 0, 0, isMobile ? 12 : 16),
-            child: isMobile
-                ? Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      _buildCompactKPI(
-                        title: 'Total',
-                        value: totalSubscribers.toString(),
-                        icon: Icons.people_outline,
-                        color: theme.primary,
-                        theme: theme,
-                      ),
-                      _buildCompactKPI(
-                        title: 'Activos',
-                        value: activeSubscribers.toString(),
-                        icon: Icons.check_circle_outline,
-                        color: theme.success,
-                        subtitle:
-                            '${totalSubscribers > 0 ? ((activeSubscribers / totalSubscribers * 100).toStringAsFixed(1)) : '0.0'}%',
-                        theme: theme,
-                      ),
-                      _buildCompactKPI(
-                        title: 'Suspendidos',
-                        value: suspendedSubscribers.toString(),
-                        icon: Icons.block,
-                        color: theme.neutral,
-                        subtitle:
-                            '${totalSubscribers > 0 ? ((suspendedSubscribers / totalSubscribers * 100).toStringAsFixed(1)) : '0.0'}%',
-                        theme: theme,
-                      ),
-                      _buildCompactKPI(
-                        title: 'BW Total',
-                        value: totalBandwidthAllocated >= 1000
-                            ? '${(totalBandwidthAllocated / 1000).toStringAsFixed(1)} Gbps'
-                            : '$totalBandwidthAllocated Mbps',
-                        icon: Icons.speed,
-                        color: theme.secondary,
-                        theme: theme,
-                      ),
-                    ],
-                  )
-                : Row(
-                    children: [
-                      Expanded(
-                        child: _buildCompactKPI(
-                          title: 'Total Suscriptores',
-                          value: totalSubscribers.toString(),
-                          icon: Icons.people_outline,
-                          color: theme.primary,
-                          theme: theme,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: _buildCompactKPI(
-                          title: 'Activos',
-                          value: activeSubscribers.toString(),
-                          icon: Icons.check_circle_outline,
-                          color: theme.success,
-                          subtitle:
-                              '${totalSubscribers > 0 ? ((activeSubscribers / totalSubscribers * 100).toStringAsFixed(1)) : '0.0'}%',
-                          theme: theme,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: _buildCompactKPI(
-                          title: 'Suspendidos',
-                          value: suspendedSubscribers.toString(),
-                          icon: Icons.block,
-                          color: theme.neutral,
-                          subtitle:
-                              '${totalSubscribers > 0 ? ((suspendedSubscribers / totalSubscribers * 100).toStringAsFixed(1)) : '0.0'}%',
-                          theme: theme,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: _buildCompactKPI(
-                          title: 'BW Total Asignado',
-                          value: totalBandwidthAllocated >= 1000
-                              ? '${(totalBandwidthAllocated / 1000).toStringAsFixed(2)} Gbps'
-                              : '$totalBandwidthAllocated Mbps',
-                          icon: Icons.speed,
-                          color: theme.secondary,
-                          theme: theme,
-                        ),
-                      ),
-                    ],
-                  ),
+          // KPI Cards - Sticky en desktop
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Row(
+              children: [
+                Expanded(child: kpiWidgets[0]),
+                const SizedBox(width: 16),
+                Expanded(child: kpiWidgets[1]),
+                const SizedBox(width: 16),
+                Expanded(child: kpiWidgets[2]),
+                const SizedBox(width: 16),
+                Expanded(child: kpiWidgets[3]),
+              ],
+            ),
           ),
-          const SizedBox(height: 16),
 
           // Action Bar
           Row(
@@ -301,98 +347,65 @@ class _SubscribersPageState extends State<SubscribersPage> {
                 ),
               ),
               const Spacer(),
-              if (!isMobile)
-                ElevatedButton.icon(
-                  onPressed: _exportToCSV,
-                  icon: const Icon(Icons.download, size: 18),
-                  label: const Text('Exportar CSV'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.secondary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    elevation: 2,
+              ElevatedButton.icon(
+                onPressed: _exportToCSV,
+                icon: const Icon(Icons.download, size: 18),
+                label: const Text('Exportar CSV'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: theme.secondary,
+                  foregroundColor: Colors.white,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
+                  elevation: 2,
                 ),
+              ),
             ],
           ),
           const SizedBox(height: 16),
 
           // Buscador Desktop
-          if (!isMobile)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: TextField(
-                onChanged: (value) {
-                  setState(() => _searchQuery = value.toLowerCase());
-                },
-                decoration: InputDecoration(
-                  hintText: 'Buscar por nombre, email o teléfono...',
-                  prefixIcon:
-                      Icon(Icons.search, color: theme.secondary, size: 22),
-                  filled: true,
-                  fillColor: theme.surface,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(color: theme.border),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(color: theme.border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(color: theme.primary, width: 2),
-                  ),
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: TextField(
+              onChanged: (value) {
+                setState(() => _searchQuery = value.toLowerCase());
+              },
+              decoration: InputDecoration(
+                hintText: 'Buscar por nombre, email o teléfono...',
+                prefixIcon:
+                    Icon(Icons.search, color: theme.secondary, size: 22),
+                filled: true,
+                fillColor: theme.surface,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: theme.border),
                 ),
-                style: TextStyle(
-                  color: theme.textPrimary,
-                  fontSize: 14,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: theme.border),
                 ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: theme.primary, width: 2),
+                ),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              ),
+              style: TextStyle(
+                color: theme.textPrimary,
+                fontSize: 14,
               ),
             ),
+          ),
 
-          // Mobile Filters
-          if (isMobile)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _buildMobileFilterDropdown(
-                      'Estado',
-                      _selectedStatusFilter,
-                      [
-                        {'value': 'all', 'label': 'Todos'},
-                        {'value': 'active', 'label': 'Activos'},
-                        {'value': 'suspended', 'label': 'Suspendidos'},
-                        {'value': 'limited', 'label': 'Limitados'},
-                      ],
-                      (value) {
-                        setState(() => _selectedStatusFilter = value ?? 'all');
-                      },
-                      theme,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-          // Table/Cards
+          // Table (PlutoGrid)
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(bottom: isMobile ? 0 : 16),
-              child: isMobile
-                  ? _buildMobileCardList(
-                      subscriberProvider.subscribers,
-                      theme,
-                    )
-                  : SubscriberPlutoGrid(searchQuery: _searchQuery),
+              padding: const EdgeInsets.only(bottom: 16),
+              child: SubscriberPlutoGrid(searchQuery: _searchQuery),
             ),
           ),
         ],

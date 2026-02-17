@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uyfi_network_intelligence/models/models.dart';
 import 'package:uyfi_network_intelligence/theme/theme.dart';
+import 'package:uyfi_network_intelligence/helpers/constants.dart';
 
 /// Panel de control unificado que combina KPIs y controles del mapa
 /// Puede alternar entre ambas funcionalidades y minimizarse
@@ -43,6 +44,22 @@ class UnifiedControlPanel extends StatefulWidget {
 class _UnifiedControlPanelState extends State<UnifiedControlPanel> {
   bool _isMinimized = false;
   int _selectedTab = 0; // 0 = KPIs, 1 = Controls
+  bool _isFirstLoad = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // En móviles, iniciar minimizado
+    if (_isFirstLoad) {
+      final screenWidth = MediaQuery.of(context).size.width;
+      if (screenWidth <= mobileSize) {
+        setState(() {
+          _isMinimized = true;
+        });
+      }
+      _isFirstLoad = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +82,8 @@ class _UnifiedControlPanelState extends State<UnifiedControlPanel> {
           ),
         ],
       ),
-      child: _isMinimized ? _buildMinimizedView(theme) : _buildExpandedView(theme),
+      child:
+          _isMinimized ? _buildMinimizedView(theme) : _buildExpandedView(theme),
     );
   }
 
@@ -87,15 +105,19 @@ class _UnifiedControlPanelState extends State<UnifiedControlPanel> {
             child: Column(
               children: [
                 Icon(
-                  _selectedTab == 0 ? Icons.dashboard_outlined : Icons.tune_outlined,
+                  _selectedTab == 0
+                      ? Icons.dashboard_outlined
+                      : Icons.tune_outlined,
                   color: theme.primary,
                   size: 24,
                 ),
                 const SizedBox(height: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _getHealthColor(widget.networkHealth, theme).withOpacity(0.2),
+                    color: _getHealthColor(widget.networkHealth, theme)
+                        .withOpacity(0.2),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -167,7 +189,8 @@ class _UnifiedControlPanelState extends State<UnifiedControlPanel> {
               ),
               // Botón minimizar
               IconButton(
-                icon: Icon(Icons.chevron_left, color: theme.textSecondary, size: 20),
+                icon: Icon(Icons.chevron_left,
+                    color: theme.textSecondary, size: 20),
                 onPressed: () {
                   setState(() {
                     _isMinimized = true;
@@ -185,7 +208,9 @@ class _UnifiedControlPanelState extends State<UnifiedControlPanel> {
         Flexible(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            child: _selectedTab == 0 ? _buildKPIContent(theme) : _buildControlsContent(theme),
+            child: _selectedTab == 0
+                ? _buildKPIContent(theme)
+                : _buildControlsContent(theme),
           ),
         ),
       ],
@@ -225,7 +250,8 @@ class _UnifiedControlPanelState extends State<UnifiedControlPanel> {
                   style: TextStyle(
                     color: isSelected ? Colors.white : theme.textSecondary,
                     fontSize: 13,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                    fontWeight:
+                        isSelected ? FontWeight.w600 : FontWeight.normal,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -256,7 +282,8 @@ class _UnifiedControlPanelState extends State<UnifiedControlPanel> {
             ),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: _getHealthColor(widget.networkHealth, theme).withOpacity(0.3),
+              color:
+                  _getHealthColor(widget.networkHealth, theme).withOpacity(0.3),
             ),
           ),
           child: Column(
@@ -470,7 +497,8 @@ class _UnifiedControlPanelState extends State<UnifiedControlPanel> {
                     child: Row(
                       mainAxisSize: MainAxisSize.max,
                       children: [
-                        Icon(Icons.location_on, size: 16, color: theme.secondary),
+                        Icon(Icons.location_on,
+                            size: 16, color: theme.secondary),
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(

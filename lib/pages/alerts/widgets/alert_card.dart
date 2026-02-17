@@ -243,8 +243,10 @@ class AlertCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Severity + Type
-              Row(
+              // Severity + Type + Status (Wrap evita overflow en móvil)
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -278,7 +280,6 @@ class AlertCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -302,6 +303,41 @@ class AlertCard extends StatelessWidget {
                           alert.typeLabel,
                           style: TextStyle(
                             color: theme.secondary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Badge de estado (Activa/Resuelta)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: alert.resolved
+                          ? theme.success.withOpacity(0.15)
+                          : theme.error.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: alert.resolved ? theme.success : theme.error,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          alert.resolved ? Icons.check_circle : Icons.cancel,
+                          size: 14,
+                          color: alert.resolved ? theme.success : theme.error,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          alert.resolved ? 'Resuelta' : 'Activa',
+                          style: TextStyle(
+                            color: alert.resolved ? theme.success : theme.error,
                             fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
@@ -507,8 +543,10 @@ class AlertCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header Row: Severity + Type + Status
-            Row(
+            // Header: Severity + Type + Status (Wrap para salto de línea)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 // Severity Indicator
                 Container(
@@ -538,8 +576,6 @@ class AlertCard extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(width: 8),
-
                 // Type Badge
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -567,8 +603,6 @@ class AlertCard extends StatelessWidget {
                     ],
                   ),
                 ),
-
-                const Spacer(),
 
                 // Status Badge
                 Container(
@@ -622,37 +656,64 @@ class AlertCard extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            // Device + Location + Timestamp
-            Row(
+            // Device + Location + Timestamp (Wrap para evitar overflow en móvil)
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Icon(Icons.router, size: 14, color: theme.textSecondary),
-                const SizedBox(width: 4),
-                Text(
-                  device.serial,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: theme.textSecondary,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.router, size: 14, color: theme.textSecondary),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        device.serial,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: theme.textSecondary,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Icon(Icons.location_on, size: 14, color: theme.textSecondary),
-                const SizedBox(width: 4),
-                Text(
-                  location.name,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: theme.textSecondary,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.location_on,
+                        size: 14, color: theme.textSecondary),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        location.name,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: theme.textSecondary,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
-                const Spacer(),
-                Icon(Icons.access_time, size: 14, color: theme.textSecondary),
-                const SizedBox(width: 4),
-                Text(
-                  dtf.dateTimeFormat(alert.timestamp),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: theme.textSecondary,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.access_time,
+                        size: 14, color: theme.textSecondary),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        dtf.dateTimeFormat(alert.timestamp),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: theme.textSecondary,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

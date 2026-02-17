@@ -4,13 +4,30 @@ import '../../helpers/constants.dart';
 import '../../providers/providers.dart';
 import '../../theme/theme.dart';
 
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  // Estado local para simulación visual (no afecta al sistema real)
+  String _localQoSProfile = 'residential_standard';
+  double _localLatencyThreshold = 100.0;
+  double _localPacketLossThreshold = 5.0;
+  double _localUptimeThreshold = 95.0;
+  double _localMapRefreshInterval = 30.0;
+  String _localMapTileProvider = 'osm';
+  bool _localShowDeviceKpi = true;
+  bool _localShowNetworkHealthKpi = true;
+  bool _localShowAlertsKpi = true;
+  bool _localShowLocationKpi = true;
+  bool _showBanner = true; // Control de visibilidad del banner
 
   @override
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
-    final settingsProvider = context.watch<SettingsProvider>();
     final deviceWidth = MediaQuery.of(context).size.width;
     final isMobile = deviceWidth <= mobileSize;
 
@@ -21,6 +38,46 @@ class SettingsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Banner informativo
+            if (_showBanner)
+              Container(
+                padding: const EdgeInsets.all(16),
+                margin: const EdgeInsets.only(bottom: 24),
+                decoration: BoxDecoration(
+                  color: theme.primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: theme.primary.withOpacity(0.3)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline, color: theme.primary, size: 24),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Los parámetros de configuración completos están disponibles en el sistema empresarial. Esta demo permite visualizar las opciones sin aplicar cambios reales.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: theme.textPrimary,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    IconButton(
+                      icon: Icon(Icons.close, color: theme.textSecondary),
+                      iconSize: 20,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      onPressed: () {
+                        setState(() {
+                          _showBanner = false;
+                        });
+                      },
+                      tooltip: 'Cerrar',
+                    ),
+                  ],
+                ),
+              ),
             // Network Settings Section
             _buildSection(
               theme,
@@ -33,7 +90,7 @@ class SettingsPage extends StatelessWidget {
                   'Perfil QoS por Defecto',
                   'Perfil aplicado automáticamente a nuevos dispositivos',
                   DropdownButton<String>(
-                    value: settingsProvider.defaultQoSProfile,
+                    value: _localQoSProfile,
                     isExpanded: isMobile,
                     underline: Container(
                       height: 1,
@@ -73,7 +130,9 @@ class SettingsPage extends StatelessWidget {
                     ],
                     onChanged: (value) {
                       if (value != null) {
-                        settingsProvider.setDefaultQoSProfile(value);
+                        setState(() {
+                          _localQoSProfile = value;
+                        });
                       }
                     },
                   ),
@@ -83,45 +142,60 @@ class SettingsPage extends StatelessWidget {
                   theme,
                   'Umbral de Latencia',
                   'Alerta cuando la latencia supera este valor',
-                  settingsProvider.latencyThreshold,
+                  _localLatencyThreshold,
                   10,
                   200,
                   'ms',
-                  (value) => settingsProvider.setLatencyThreshold(value),
+                  (value) {
+                    setState(() {
+                      _localLatencyThreshold = value;
+                    });
+                  },
                 ),
                 const SizedBox(height: 24),
                 _buildSliderSetting(
                   theme,
                   'Umbral de Pérdida de Paquetes',
                   'Alerta cuando la pérdida de paquetes supera este valor',
-                  settingsProvider.packetLossThreshold,
+                  _localPacketLossThreshold,
                   1,
                   20,
                   '%',
-                  (value) => settingsProvider.setPacketLossThreshold(value),
+                  (value) {
+                    setState(() {
+                      _localPacketLossThreshold = value;
+                    });
+                  },
                 ),
                 const SizedBox(height: 24),
                 _buildSliderSetting(
                   theme,
                   'Umbral de Uptime Mínimo',
                   'Alerta cuando el uptime cae debajo de este valor',
-                  settingsProvider.uptimeThreshold,
+                  _localUptimeThreshold,
                   50,
                   100,
                   '%',
-                  (value) => settingsProvider.setUptimeThreshold(value),
+                  (value) {
+                    setState(() {
+                      _localUptimeThreshold = value;
+                    });
+                  },
                 ),
                 const SizedBox(height: 24),
                 _buildSliderSetting(
                   theme,
                   'Intervalo de Actualización del Mapa',
                   'Frecuencia de actualización de datos en el mapa',
-                  settingsProvider.mapRefreshInterval.toDouble(),
+                  _localMapRefreshInterval,
                   10,
                   120,
                   's',
-                  (value) =>
-                      settingsProvider.setMapRefreshInterval(value.toInt()),
+                  (value) {
+                    setState(() {
+                      _localMapRefreshInterval = value;
+                    });
+                  },
                   divisions: 22,
                 ),
               ],
@@ -141,7 +215,7 @@ class SettingsPage extends StatelessWidget {
                   'Proveedor de Tiles del Mapa',
                   'Selecciona el tipo de mapa a mostrar',
                   DropdownButton<String>(
-                    value: settingsProvider.mapTileProvider,
+                    value: _localMapTileProvider,
                     isExpanded: isMobile,
                     underline: Container(
                       height: 1,
@@ -193,25 +267,9 @@ class SettingsPage extends StatelessWidget {
                     ],
                     onChanged: (value) {
                       if (value != null) {
-                        settingsProvider.setMapTileProvider(value);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Row(
-                              children: [
-                                Icon(Icons.check_circle, color: theme.surface),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    'Mapa actualizado a ${settingsProvider.tileProviderName}. Ve al Network Map para ver cambios.',
-                                  ),
-                                ),
-                              ],
-                            ),
-                            backgroundColor: theme.success,
-                            duration: const Duration(seconds: 3),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
+                        setState(() {
+                          _localMapTileProvider = value;
+                        });
                       }
                     },
                   ),
@@ -238,30 +296,45 @@ class SettingsPage extends StatelessWidget {
                   theme,
                   'Mostrar KPI de Dispositivos',
                   'Total, Online, Offline',
-                  settingsProvider.showDeviceKpi,
-                  (value) => settingsProvider.setShowDeviceKpi(value ?? true),
+                  _localShowDeviceKpi,
+                  (value) {
+                    setState(() {
+                      _localShowDeviceKpi = value ?? true;
+                    });
+                  },
                 ),
                 _buildCheckboxSetting(
                   theme,
                   'Mostrar KPI de Salud de Red',
                   'Network Health Score',
-                  settingsProvider.showNetworkHealthKpi,
-                  (value) =>
-                      settingsProvider.setShowNetworkHealthKpi(value ?? true),
+                  _localShowNetworkHealthKpi,
+                  (value) {
+                    setState(() {
+                      _localShowNetworkHealthKpi = value ?? true;
+                    });
+                  },
                 ),
                 _buildCheckboxSetting(
                   theme,
                   'Mostrar KPI de Alertas',
                   'Alertas Activas, Críticas',
-                  settingsProvider.showAlertsKpi,
-                  (value) => settingsProvider.setShowAlertsKpi(value ?? true),
+                  _localShowAlertsKpi,
+                  (value) {
+                    setState(() {
+                      _localShowAlertsKpi = value ?? true;
+                    });
+                  },
                 ),
                 _buildCheckboxSetting(
                   theme,
                   'Mostrar KPI de Ubicaciones',
                   'Locations, Consumption',
-                  settingsProvider.showLocationKpi,
-                  (value) => settingsProvider.setShowLocationKpi(value ?? true),
+                  _localShowLocationKpi,
+                  (value) {
+                    setState(() {
+                      _localShowLocationKpi = value ?? true;
+                    });
+                  },
                 ),
               ],
             ),
@@ -293,14 +366,14 @@ class SettingsPage extends StatelessWidget {
                 _buildLockedInput(
                   theme,
                   'API Endpoint',
-                  settingsProvider.apiEndpoint,
+                  'https://api.uyfi.example.com/v1',
                   Icons.api,
                 ),
                 const SizedBox(height: 16),
                 _buildLockedInput(
                   theme,
                   'Webhook URL',
-                  settingsProvider.webhookUrl,
+                  'https://webhook.example.com/events',
                   Icons.webhook,
                 ),
                 const SizedBox(height: 16),
@@ -360,7 +433,18 @@ class SettingsPage extends StatelessWidget {
                         ),
                         ElevatedButton(
                           onPressed: () {
-                            settingsProvider.resetToDefaults();
+                            setState(() {
+                              _localQoSProfile = 'residential_standard';
+                              _localLatencyThreshold = 100.0;
+                              _localPacketLossThreshold = 5.0;
+                              _localUptimeThreshold = 95.0;
+                              _localMapRefreshInterval = 30.0;
+                              _localMapTileProvider = 'osm';
+                              _localShowDeviceKpi = true;
+                              _localShowNetworkHealthKpi = true;
+                              _localShowAlertsKpi = true;
+                              _localShowLocationKpi = true;
+                            });
                             Navigator.of(context).pop();
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
@@ -369,7 +453,8 @@ class SettingsPage extends StatelessWidget {
                                     Icon(Icons.check_circle,
                                         color: theme.surface),
                                     const SizedBox(width: 12),
-                                    const Text('Configuración restablecida'),
+                                    const Text(
+                                        'Configuración visual restablecida'),
                                   ],
                                 ),
                                 backgroundColor: theme.success,

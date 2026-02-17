@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../providers/device_provider.dart';
 import '../../../theme/theme.dart';
+import '../../../helpers/constants.dart';
 import 'compact_kpi_card.dart';
 
 /// LiveMetricsPanel - Panel con métricas en tiempo real actualizadas cada 5 segundos
@@ -131,10 +132,23 @@ class _LiveMetricsPanelState extends State<LiveMetricsPanel>
     return const Color(0xFFDC2626);
   }
 
+  /// Formatea valores grandes para móviles (ej: 14770 → 14.8k)
+  String _formatValue(double value, String unit, bool isMobile) {
+    if (!isMobile || value < 1000) {
+      return '${value.toStringAsFixed(0)} $unit';
+    }
+
+    // Para valores >= 1000, usar formato k
+    final kValue = value / 1000;
+    return '${kValue.toStringAsFixed(1)}k $unit';
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
     final loadColor = _getLoadColor(_currentNetworkLoad);
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth <= mobileSize;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -182,71 +196,119 @@ class _LiveMetricsPanelState extends State<LiveMetricsPanel>
               },
             ),
             const SizedBox(width: 12),
-            Text(
-              'Última actualización: ${_lastUpdate.hour.toString().padLeft(2, '0')}:${_lastUpdate.minute.toString().padLeft(2, '0')}:${_lastUpdate.second.toString().padLeft(2, '0')}',
-              style: TextStyle(
-                color: theme.textSecondary,
-                fontSize: 11,
-                fontStyle: FontStyle.italic,
+            Flexible(
+              child: Text(
+                'Última actualización: ${_lastUpdate.hour.toString().padLeft(2, '0')}:${_lastUpdate.minute.toString().padLeft(2, '0')}:${_lastUpdate.second.toString().padLeft(2, '0')}',
+                style: TextStyle(
+                  color: theme.textSecondary,
+                  fontSize: 11,
+                  fontStyle: FontStyle.italic,
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Metrics Row - EXACTAMENTE el mismo layout que KPIs de arriba (Row + Expanded)
-        Row(
-          children: [
-            Expanded(
-              child: CompactKpiCard(
-                title: 'Carga de Red Actual',
-                value: '${_currentNetworkLoad.toStringAsFixed(1)}%',
-                icon: Icons.network_check,
-                color: loadColor,
-                showProgress: true,
-                progressValue: _currentNetworkLoad / 100,
+        // Metrics - Layout responsivo (1 columna en móvil, 1x4 en desktop)
+        isMobile
+            ? Column(
+                children: [
+                  CompactKpiCard(
+                    title: 'Carga de Red Actual',
+                    value: '${_currentNetworkLoad.toStringAsFixed(1)}%',
+                    icon: Icons.network_check,
+                    color: loadColor,
+                    showProgress: true,
+                    progressValue: _currentNetworkLoad / 100,
+                  ),
+                  const SizedBox(height: 10),
+                  CompactKpiCard(
+                    title: 'Hora Pico de Uso',
+                    value: _peakUsageTime,
+                    icon: Icons.schedule,
+                    color: theme.primary,
+                    subtitle: ' Mayor tráfico',
+                  ),
+                  const SizedBox(height: 10),
+                  CompactKpiCard(
+                    title: 'Dispositivo Más Lento',
+                    value: _slowestDevices.isNotEmpty
+                        ? '${_slowestDevices.first.value.toStringAsFixed(0)} ms'
+                        : 'N/A',
+                    icon: Icons.slow_motion_video,
+                    color: const Color(0xFFDC2626),
+                    subtitle: _slowestDevices.isNotEmpty
+                        ? ' ${_slowestDevices.first.serial}'
+                        : null,
+                  ),
+                  const SizedBox(height: 10),
+                  CompactKpiCard(
+                    title: 'Mayor Consumidor',
+                    value: _highestConsumers.isNotEmpty
+                        ? '${_highestConsumers.first.value.toStringAsFixed(0)} Mbps'
+                        : 'N/A',
+                    icon: Icons.trending_up,
+                    color: const Color(0xFF0EA5E9),
+                    subtitle: _highestConsumers.isNotEmpty
+                        ? ' ${_highestConsumers.first.serial}'
+                        : null,
+                  ),
+                ],
+              )
+            : Row(
+                children: [
+                  Expanded(
+                    child: CompactKpiCard(
+                      title: 'Carga de Red Actual',
+                      value: '${_currentNetworkLoad.toStringAsFixed(1)}%',
+                      icon: Icons.network_check,
+                      color: loadColor,
+                      showProgress: true,
+                      progressValue: _currentNetworkLoad / 100,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: CompactKpiCard(
+                      title: 'Hora Pico de Uso',
+                      value: _peakUsageTime,
+                      icon: Icons.schedule,
+                      color: theme.primary,
+                      subtitle: ' Mayor tráfico',
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: CompactKpiCard(
+                      title: 'Dispositivo Más Lento',
+                      value: _slowestDevices.isNotEmpty
+                          ? '${_slowestDevices.first.value.toStringAsFixed(0)} ms'
+                          : 'N/A',
+                      icon: Icons.slow_motion_video,
+                      color: const Color(0xFFDC2626),
+                      subtitle: _slowestDevices.isNotEmpty
+                          ? ' ${_slowestDevices.first.serial.substring(0, _slowestDevices.first.serial.length > 12 ? 12 : _slowestDevices.first.serial.length)}'
+                          : null,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: CompactKpiCard(
+                      title: 'Mayor Consumidor',
+                      value: _highestConsumers.isNotEmpty
+                          ? '${_highestConsumers.first.value.toStringAsFixed(0)} Mbps'
+                          : 'N/A',
+                      icon: Icons.trending_up,
+                      color: const Color(0xFF0EA5E9),
+                      subtitle: _highestConsumers.isNotEmpty
+                          ? ' ${_highestConsumers.first.serial.substring(0, _highestConsumers.first.serial.length > 12 ? 12 : _highestConsumers.first.serial.length)}'
+                          : null,
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: CompactKpiCard(
-                title: 'Hora Pico de Uso',
-                value: _peakUsageTime,
-                icon: Icons.schedule,
-                color: theme.primary,
-                subtitle: ' Mayor tráfico',
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: CompactKpiCard(
-                title: 'Dispositivo Más Lento',
-                value: _slowestDevices.isNotEmpty
-                    ? '${_slowestDevices.first.value.toStringAsFixed(0)} ms'
-                    : 'N/A',
-                icon: Icons.slow_motion_video,
-                color: const Color(0xFFDC2626),
-                subtitle: _slowestDevices.isNotEmpty
-                    ? ' ${_slowestDevices.first.serial.substring(0, _slowestDevices.first.serial.length > 12 ? 12 : _slowestDevices.first.serial.length)}'
-                    : null,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: CompactKpiCard(
-                title: 'Mayor Consumidor',
-                value: _highestConsumers.isNotEmpty
-                    ? '${_highestConsumers.first.value.toStringAsFixed(0)} Mbps'
-                    : 'N/A',
-                icon: Icons.trending_up,
-                color: const Color(0xFF0EA5E9),
-                subtitle: _highestConsumers.isNotEmpty
-                    ? ' ${_highestConsumers.first.serial.substring(0, _highestConsumers.first.serial.length > 12 ? 12 : _highestConsumers.first.serial.length)}'
-                    : null,
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }

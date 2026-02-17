@@ -192,11 +192,30 @@ class _DeviceFormDialogState extends State<DeviceFormDialog> {
                       _buildDropdown<String>(
                         label: 'Tipo *',
                         value: _selectedType,
-                        items: const [
+                        prefixIcon: Icons.category,
+                        items: [
                           DropdownMenuItem(
-                              value: 'residential', child: Text('Residencial')),
+                            value: 'residential',
+                            child: Row(
+                              children: [
+                                Icon(Icons.home,
+                                    size: 18, color: theme.primary),
+                                const SizedBox(width: 12),
+                                const Text('Residencial'),
+                              ],
+                            ),
+                          ),
                           DropdownMenuItem(
-                              value: 'business', child: Text('Empresarial')),
+                            value: 'business',
+                            child: Row(
+                              children: [
+                                Icon(Icons.business,
+                                    size: 18, color: theme.primary),
+                                const SizedBox(width: 12),
+                                const Text('Empresarial'),
+                              ],
+                            ),
+                          ),
                         ],
                         onChanged: (value) {
                           setState(() {
@@ -222,10 +241,23 @@ class _DeviceFormDialogState extends State<DeviceFormDialog> {
                         label: 'Ubicación *',
                         value: _selectedLocationId,
                         hint: 'Seleccionar ubicación',
+                        prefixIcon: Icons.location_on,
                         items: locationProvider.locations.map((location) {
                           return DropdownMenuItem(
                             value: location.id,
-                            child: Text(location.name),
+                            child: Row(
+                              children: [
+                                Icon(Icons.location_city,
+                                    size: 18, color: theme.secondary),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    location.name,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
                           );
                         }).toList(),
                         onChanged: (value) {
@@ -253,18 +285,58 @@ class _DeviceFormDialogState extends State<DeviceFormDialog> {
                       const SizedBox(height: 16),
 
                       // Subscriber Dropdown (Optional)
-                      _buildDropdown<String>(
+                      _buildDropdown<String?>(
                         label: 'Suscriptor (Opcional)',
                         value: _selectedSubscriberId,
                         hint: 'Sin asignar',
+                        prefixIcon: Icons.person,
                         items: [
-                          const DropdownMenuItem(
-                              value: null, child: Text('Sin asignar')),
+                          DropdownMenuItem<String?>(
+                            value: null,
+                            child: Row(
+                              children: [
+                                Icon(Icons.person_off_outlined,
+                                    size: 18, color: theme.neutral),
+                                const SizedBox(width: 12),
+                                const Text('Sin asignar'),
+                              ],
+                            ),
+                          ),
                           ...subscriberProvider.subscribers.map((subscriber) {
-                            return DropdownMenuItem(
+                            return DropdownMenuItem<String?>(
                               value: subscriber.id,
-                              child: Text(
-                                  '${subscriber.name} (${subscriber.email})'),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.person,
+                                      size: 18, color: theme.success),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          subscriber.name,
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            color: theme.textPrimary,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        Text(
+                                          subscriber.email,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: theme.textSecondary,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             );
                           }).toList(),
                         ],
@@ -282,15 +354,52 @@ class _DeviceFormDialogState extends State<DeviceFormDialog> {
                         _buildDropdown<String>(
                           label: 'Estado',
                           value: _selectedStatus,
-                          items: const [
+                          prefixIcon: Icons.circle,
+                          items: [
                             DropdownMenuItem(
-                                value: 'online', child: Text('Online')),
+                              value: 'online',
+                              child: Row(
+                                children: [
+                                  Icon(Icons.check_circle,
+                                      size: 18, color: theme.success),
+                                  const SizedBox(width: 12),
+                                  const Text('Online'),
+                                ],
+                              ),
+                            ),
                             DropdownMenuItem(
-                                value: 'offline', child: Text('Offline')),
+                              value: 'offline',
+                              child: Row(
+                                children: [
+                                  Icon(Icons.cancel,
+                                      size: 18, color: theme.error),
+                                  const SizedBox(width: 12),
+                                  const Text('Offline'),
+                                ],
+                              ),
+                            ),
                             DropdownMenuItem(
-                                value: 'degraded', child: Text('Degradado')),
+                              value: 'degraded',
+                              child: Row(
+                                children: [
+                                  Icon(Icons.warning,
+                                      size: 18, color: theme.warning),
+                                  const SizedBox(width: 12),
+                                  const Text('Degradado'),
+                                ],
+                              ),
+                            ),
                             DropdownMenuItem(
-                                value: 'suspended', child: Text('Suspendido')),
+                              value: 'suspended',
+                              child: Row(
+                                children: [
+                                  Icon(Icons.block,
+                                      size: 18, color: theme.neutral),
+                                  const SizedBox(width: 12),
+                                  const Text('Suspendido'),
+                                ],
+                              ),
+                            ),
                           ],
                           onChanged: (value) {
                             setState(() {
@@ -454,15 +563,24 @@ class _DeviceFormDialogState extends State<DeviceFormDialog> {
     required void Function(T?) onChanged,
     String? Function(T?)? validator,
     required AppTheme theme,
+    IconData? prefixIcon,
   }) {
     return DropdownButtonFormField<T>(
       value: value,
       items: items,
       onChanged: onChanged,
       validator: validator,
+      isExpanded: true, // ← Evita overflow en móvil
+      menuMaxHeight: 300, // ← Limita altura del menú
+      icon: Icon(Icons.keyboard_arrow_down, color: theme.primary),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
+        prefixIcon: prefixIcon != null
+            ? Icon(prefixIcon, color: theme.primary, size: 20)
+            : null,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(color: theme.border),
@@ -478,6 +596,23 @@ class _DeviceFormDialogState extends State<DeviceFormDialog> {
         filled: true,
         fillColor: theme.surface,
       ),
+      // ← Mejora visual de items seleccionados (trunca texto largo)
+      selectedItemBuilder: (context) {
+        return items.map((item) {
+          return Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              item.value.toString(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: theme.textPrimary,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          );
+        }).toList();
+      },
     );
   }
 

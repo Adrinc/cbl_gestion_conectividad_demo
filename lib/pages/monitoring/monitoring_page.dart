@@ -83,93 +83,97 @@ class _MonitoringPageState extends State<MonitoringPage> {
       return const Color(0xFFDC2626);
     }
 
+    // KPI widgets reutilizables
+    final kpiWidgets = [
+      CompactKpiCard(
+        title: isMobile ? 'Latencia' : 'Latencia Promedio',
+        value: isMobile
+            ? '${avgLatency.toStringAsFixed(1)} ms'
+            : '${avgLatency.toStringAsFixed(1)}',
+        icon: Icons.schedule,
+        color: _getLatencyColor(avgLatency),
+        subtitle: isMobile ? null : ' ms',
+      ),
+      CompactKpiCard(
+        title: isMobile ? 'Throughput' : 'Throughput Promedio',
+        value: isMobile
+            ? '${avgThroughput.toStringAsFixed(0)} Mbps'
+            : '${avgThroughput.toStringAsFixed(0)}',
+        icon: Icons.speed,
+        color: theme.secondary,
+        subtitle: isMobile ? null : ' Mbps',
+      ),
+      CompactKpiCard(
+        title: 'Packet Loss',
+        value: '${avgPacketLoss.toStringAsFixed(2)}%',
+        icon: Icons.error_outline,
+        color: _getPacketLossColor(avgPacketLoss),
+      ),
+      CompactKpiCard(
+        title: isMobile ? 'Activos' : 'Dispositivos Activos',
+        value: '$activeDevices',
+        icon: Icons.devices,
+        color: theme.success,
+      ),
+    ];
+
+    // En móvil: todo scrolleable (KPIs + charts)
+    // En desktop: KPIs sticky arriba + charts scrolleables
+    if (isMobile) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // KPIs en 2x2 grid para móvil
+              Row(
+                children: [
+                  Expanded(child: kpiWidgets[0]),
+                  const SizedBox(width: 10),
+                  Expanded(child: kpiWidgets[1]),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(child: kpiWidgets[2]),
+                  const SizedBox(width: 10),
+                  Expanded(child: kpiWidgets[3]),
+                ],
+              ),
+              const SizedBox(height: 16),
+              // Charts
+              _buildMobileLayout(),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Padding(
-      padding:
-          EdgeInsets.fromLTRB(20, isMobile ? 16 : 20, 20, isMobile ? 12 : 16),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // KPI Cards - Compact Layout
-          Container(
-            child: isMobile
-                ? Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      CompactKpiCard(
-                        title: 'Latencia',
-                        value: '${avgLatency.toStringAsFixed(1)} ms',
-                        icon: Icons.schedule,
-                        color: _getLatencyColor(avgLatency),
-                      ),
-                      CompactKpiCard(
-                        title: 'Throughput',
-                        value: '${avgThroughput.toStringAsFixed(0)} Mbps',
-                        icon: Icons.speed,
-                        color: theme.secondary,
-                      ),
-                      CompactKpiCard(
-                        title: 'Packet Loss',
-                        value: '${avgPacketLoss.toStringAsFixed(2)}%',
-                        icon: Icons.error_outline,
-                        color: _getPacketLossColor(avgPacketLoss),
-                      ),
-                      CompactKpiCard(
-                        title: 'Activos',
-                        value: '$activeDevices',
-                        icon: Icons.devices,
-                        color: theme.success,
-                      ),
-                    ],
-                  )
-                : Row(
-                    children: [
-                      Expanded(
-                        child: CompactKpiCard(
-                          title: 'Latencia Promedio',
-                          value: '${avgLatency.toStringAsFixed(1)}',
-                          icon: Icons.schedule,
-                          color: _getLatencyColor(avgLatency),
-                          subtitle: ' ms',
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: CompactKpiCard(
-                          title: 'Throughput Promedio',
-                          value: '${avgThroughput.toStringAsFixed(0)}',
-                          icon: Icons.speed,
-                          color: theme.secondary,
-                          subtitle: ' Mbps',
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: CompactKpiCard(
-                          title: 'Packet Loss',
-                          value: '${avgPacketLoss.toStringAsFixed(2)}%',
-                          icon: Icons.error_outline,
-                          color: _getPacketLossColor(avgPacketLoss),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: CompactKpiCard(
-                          title: 'Dispositivos Activos',
-                          value: '$activeDevices',
-                          icon: Icons.devices,
-                          color: theme.success,
-                        ),
-                      ),
-                    ],
-                  ),
+          // KPI Cards - Sticky en desktop
+          Row(
+            children: [
+              Expanded(child: kpiWidgets[0]),
+              const SizedBox(width: 16),
+              Expanded(child: kpiWidgets[1]),
+              const SizedBox(width: 16),
+              Expanded(child: kpiWidgets[2]),
+              const SizedBox(width: 16),
+              Expanded(child: kpiWidgets[3]),
+            ],
           ),
           const SizedBox(height: 16),
 
-          // Charts con scroll - Secciones expandibles
+          // Charts con scroll
           Expanded(
             child: SingleChildScrollView(
-              child: isMobile ? _buildMobileLayout() : _buildDesktopLayout(),
+              child: _buildDesktopLayout(),
             ),
           ),
         ],

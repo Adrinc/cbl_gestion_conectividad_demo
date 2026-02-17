@@ -187,14 +187,20 @@ class _QoSProfileFormState extends State<QoSProfileForm> {
     required T value,
     required List<Map<String, String>> items,
     required void Function(T?) onChanged,
+    IconData? itemIcon,
   }) {
     final theme = AppTheme.of(context);
 
     return DropdownButtonFormField<T>(
       value: value,
+      isExpanded: true, // ← Evita overflow en móvil
+      menuMaxHeight: 300, // ← Limita altura del menú
+      icon: Icon(Icons.keyboard_arrow_down, color: theme.primary),
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon, color: theme.primary),
+        prefixIcon: Icon(icon, color: theme.primary, size: 20),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(color: theme.border),
@@ -211,11 +217,49 @@ class _QoSProfileFormState extends State<QoSProfileForm> {
       items: items.map((item) {
         return DropdownMenuItem<T>(
           value: item['value'] as T,
-          child: Text(item['label']!),
+          child: Row(
+            children: [
+              if (itemIcon != null) ...[
+                Icon(
+                  itemIcon,
+                  size: 18,
+                  color: theme.primary,
+                ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: Text(
+                  item['label']!,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    color: theme.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
         );
       }).toList(),
       onChanged: onChanged,
       validator: (value) => value == null ? 'Requerido' : null,
+      // ← Trunca texto cuando está seleccionado
+      selectedItemBuilder: (context) {
+        return items.map((item) {
+          return Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              item['label']!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: theme.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          );
+        }).toList();
+      },
     );
   }
 
@@ -286,37 +330,79 @@ class _QoSProfileFormState extends State<QoSProfileForm> {
 
                       const SizedBox(height: 16),
 
-                      // Tier + Priority
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildDropdown<String>(
-                              label: 'Tipo *',
-                              icon: Icons.category,
-                              value: _selectedTier,
-                              items: _tierOptions,
-                              onChanged: (value) {
-                                setState(() {
-                                  _selectedTier = value!;
-                                });
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _buildDropdown<String>(
-                              label: 'Prioridad *',
-                              icon: Icons.flag,
-                              value: _selectedPriority,
-                              items: _priorityOptions,
-                              onChanged: (value) {
-                                setState(() {
-                                  _selectedPriority = value!;
-                                });
-                              },
-                            ),
-                          ),
-                        ],
+                      // Tier + Priority (Responsive: Column en móvil, Row en desktop)
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final isSmallScreen = constraints.maxWidth < 500;
+
+                          if (isSmallScreen) {
+                            // ← Pantallas pequeñas: Column (evita overflow)
+                            return Column(
+                              children: [
+                                _buildDropdown<String>(
+                                  label: 'Tipo *',
+                                  icon: Icons.category,
+                                  value: _selectedTier,
+                                  items: _tierOptions,
+                                  itemIcon: Icons.business_center,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _selectedTier = value!;
+                                    });
+                                  },
+                                ),
+                                const SizedBox(height: 16),
+                                _buildDropdown<String>(
+                                  label: 'Prioridad *',
+                                  icon: Icons.flag,
+                                  value: _selectedPriority,
+                                  items: _priorityOptions,
+                                  itemIcon: Icons.priority_high,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _selectedPriority = value!;
+                                    });
+                                  },
+                                ),
+                              ],
+                            );
+                          } else {
+                            // ← Pantallas grandes: Row (layout original)
+                            return Row(
+                              children: [
+                                Expanded(
+                                  child: _buildDropdown<String>(
+                                    label: 'Tipo *',
+                                    icon: Icons.category,
+                                    value: _selectedTier,
+                                    items: _tierOptions,
+                                    itemIcon: Icons.business_center,
+                                    onChanged: (value) {
+                                      setState(() {
+                                        _selectedTier = value!;
+                                      });
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _buildDropdown<String>(
+                                    label: 'Prioridad *',
+                                    icon: Icons.flag,
+                                    value: _selectedPriority,
+                                    items: _priorityOptions,
+                                    itemIcon: Icons.priority_high,
+                                    onChanged: (value) {
+                                      setState(() {
+                                        _selectedPriority = value!;
+                                      });
+                                    },
+                                  ),
+                                ),
+                              ],
+                            );
+                          }
+                        },
                       ),
 
                       const SizedBox(height: 16),

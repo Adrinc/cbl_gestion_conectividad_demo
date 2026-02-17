@@ -77,15 +77,19 @@ class _DateRangePickerDialogState extends State<DateRangePickerDialog> {
                 children: [
                   Icon(Icons.date_range, color: theme.primary, size: 24),
                   const SizedBox(width: 12),
-                  Text(
-                    'Seleccionar Rango de Fechas',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: theme.textPrimary,
+                  Expanded(
+                    child: Text(
+                      'Seleccionar Rango de Fechas',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: theme.textPrimary,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   IconButton(
                     icon: Icon(Icons.close, color: theme.textSecondary),
                     onPressed: () => Navigator.of(context).pop(),
