@@ -82,7 +82,7 @@ class DeviceTypePerformanceChart extends StatelessWidget {
 
           // Chart
           SizedBox(
-            height: 300,
+            height: 400,
             child: topPerformers.isEmpty
                 ? Center(
                     child: Text(

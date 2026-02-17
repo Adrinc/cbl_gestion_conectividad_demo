@@ -74,7 +74,7 @@ class LocationConsumptionChart extends StatelessWidget {
 
           // Chart
           SizedBox(
-            height: 300,
+            height: 400,
             child: locationData.isEmpty
                 ? Center(
                     child: Text(

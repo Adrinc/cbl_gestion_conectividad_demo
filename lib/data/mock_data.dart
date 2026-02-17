@@ -1407,6 +1407,7 @@ class MockData {
       deviceIds: ['dev_cdmx_001'],
       createdAt: DateTime(2024, 3, 15),
       billingAddress: 'Calle Reforma 123, Col. Centro, CDMX',
+      avatarPath: './images/avatares/Juan.png',
     ),
     Subscriber(
       id: 'sub_002',
@@ -1419,6 +1420,7 @@ class MockData {
       deviceIds: ['dev_cdmx_002'],
       createdAt: DateTime(2023, 8, 20),
       billingAddress: 'Av. Insurgentes Sur 456, CDMX',
+      avatarPath: './images/empresas/quantum.png',
     ),
     Subscriber(
       id: 'sub_003',
@@ -1431,6 +1433,7 @@ class MockData {
       deviceIds: ['dev_cdmx_003'],
       createdAt: DateTime(2024, 6, 10),
       billingAddress: 'Calle Francisco I. Madero 789, CDMX',
+      avatarPath: './images/avatares/Maria.png',
     ),
     Subscriber(
       id: 'sub_004',
@@ -1443,6 +1446,7 @@ class MockData {
       deviceIds: ['dev_cdmx_004'],
       createdAt: DateTime(2023, 11, 5),
       billingAddress: 'Av. Chapultepec 321, CDMX',
+      avatarPath: './images/avatares/Carlos.png',
     ),
     Subscriber(
       id: 'sub_005',
@@ -1455,6 +1459,7 @@ class MockData {
       deviceIds: ['dev_cdmx_005'],
       createdAt: DateTime(2024, 1, 18),
       billingAddress: 'Calle Madero 654, Col. Condesa, CDMX',
+      avatarPath: './images/avatares/Laura.png',
     ),
     // Continued subscribers...
     // (Adding more subscribers would make this too long)

@@ -21,26 +21,6 @@ class SettingsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
-            Text(
-              'Configuración del Sistema',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: theme.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Ajusta las preferencias de red, visualización e integraciones',
-              style: TextStyle(
-                fontSize: 14,
-                color: theme.textSecondary,
-              ),
-            ),
-
-            const SizedBox(height: 32),
-
             // Network Settings Section
             _buildSection(
               theme,

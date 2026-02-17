@@ -12,6 +12,7 @@ class Subscriber {
   final DateTime createdAt;
   final String? billingAddress;
   final String? notes;
+  final String? avatarPath; // Avatar image path
 
   Subscriber({
     required this.id,
@@ -25,6 +26,7 @@ class Subscriber {
     required this.createdAt,
     this.billingAddress,
     this.notes,
+    this.avatarPath,
   });
 
   /// Get account status label
@@ -69,6 +71,7 @@ class Subscriber {
     DateTime? createdAt,
     String? billingAddress,
     String? notes,
+    String? avatarPath,
   }) {
     return Subscriber(
       id: id ?? this.id,
@@ -82,6 +85,7 @@ class Subscriber {
       createdAt: createdAt ?? this.createdAt,
       billingAddress: billingAddress ?? this.billingAddress,
       notes: notes ?? this.notes,
+      avatarPath: avatarPath ?? this.avatarPath,
     );
   }
 
@@ -99,6 +103,7 @@ class Subscriber {
       'createdAt': createdAt.toIso8601String(),
       'billingAddress': billingAddress,
       'notes': notes,
+      'avatarPath': avatarPath,
     };
   }
 
@@ -116,6 +121,7 @@ class Subscriber {
       createdAt: DateTime.parse(json['createdAt']),
       billingAddress: json['billingAddress'],
       notes: json['notes'],
+      avatarPath: json['avatarPath'],
     );
   }
 }

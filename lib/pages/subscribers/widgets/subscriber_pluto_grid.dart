@@ -9,17 +9,19 @@ import 'subscriber_detail_modal.dart';
 
 /// SubscriberPlutoGrid - Tabla desktop para gestión de suscriptores
 ///
-/// Columnas:
-/// - Nombre
-/// - Email
-/// - Teléfono
-/// - Plan de Servicio
-/// - Cant. Devices
-/// - Límite BW (Mbps)
-/// - Estado
-/// - Acciones (View details, Edit, Delete)
+/// Features:
+/// - Avatares circulares en columna Nombre
+/// - Iconos profesionales en todas las columnas
+/// - Formato mejorado de teléfono
+/// - Botón exportar CSV profesional con toast
+/// - Buscador integrado
 class SubscriberPlutoGrid extends StatefulWidget {
-  const SubscriberPlutoGrid({super.key});
+  final String searchQuery;
+
+  const SubscriberPlutoGrid({
+    super.key,
+    this.searchQuery = '',
+  });
 
   @override
   State<SubscriberPlutoGrid> createState() => _SubscriberPlutoGridState();
@@ -31,20 +33,58 @@ class _SubscriberPlutoGridState extends State<SubscriberPlutoGrid> {
   List<PlutoColumn> _buildColumns(
       AppTheme theme, SubscriberProvider subscriberProvider) {
     return [
-      // Nombre
+      // Nombre con Avatar Circular
       PlutoColumn(
         title: 'Nombre',
         field: 'name',
         type: PlutoColumnType.text(),
-        width: 180,
+        width: 240,
         renderer: (rendererContext) {
+          final subscriber =
+              rendererContext.row.cells['_objeto']!.value as Subscriber;
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             alignment: Alignment.centerLeft,
             child: Row(
               children: [
-                Icon(Icons.person, size: 16, color: theme.primary),
-                const SizedBox(width: 8),
+                // Avatar circular con borde
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: theme.primary,
+                      width: 2,
+                    ),
+                  ),
+                  child: ClipOval(
+                    child: subscriber.avatarPath != null
+                        ? Image.asset(
+                            subscriber.avatarPath!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                color: theme.primary.withOpacity(0.1),
+                                child: Icon(
+                                  Icons.person,
+                                  color: theme.primary,
+                                  size: 24,
+                                ),
+                              );
+                            },
+                          )
+                        : Container(
+                            color: theme.primary.withOpacity(0.1),
+                            child: Icon(
+                              Icons.person,
+                              color: theme.primary,
+                              size: 24,
+                            ),
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     rendererContext.cell.value,
@@ -61,42 +101,88 @@ class _SubscriberPlutoGridState extends State<SubscriberPlutoGrid> {
         },
       ),
 
-      // Email
+      // Email con iconoen profesional
       PlutoColumn(
         title: 'Email',
         field: 'email',
         type: PlutoColumnType.text(),
-        width: 200,
+        width: 220,
+        renderer: (rendererContext) {
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            alignment: Alignment.centerLeft,
+            child: Row(
+              children: [
+                Icon(
+                  Icons.email_outlined,
+                  size: 18,
+                  color: theme.secondary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    rendererContext.cell.value.toString(),
+                    style: TextStyle(
+                      color: theme.textSecondary,
+                      fontSize: 13,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
 
-      // Teléfono
+      // Teléfono con formato profesional (badge)
       PlutoColumn(
         title: 'Teléfono',
         field: 'phone',
         type: PlutoColumnType.text(),
-        width: 130,
+        width: 160,
         renderer: (rendererContext) {
           final phone = rendererContext.cell.value as String;
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             alignment: Alignment.centerLeft,
-            child: Text(
-              phone.isEmpty ? 'N/A' : phone,
-              style: TextStyle(
-                color: phone.isEmpty ? theme.textDisabled : theme.textPrimary,
-                fontStyle: phone.isEmpty ? FontStyle.italic : FontStyle.normal,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: theme.success.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: theme.success.withOpacity(0.3)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.phone,
+                    size: 14,
+                    color: theme.success,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    phone.isEmpty ? 'N/A' : phone,
+                    style: TextStyle(
+                      color: theme.success,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
             ),
           );
         },
       ),
 
-      // Plan de Servicio
+      // Plan de Servicio con icono
       PlutoColumn(
         title: 'Plan de Servicio',
         field: 'servicePlan',
         type: PlutoColumnType.text(),
-        width: 160,
+        width: 180,
         renderer: (rendererContext) {
           final plan = rendererContext.cell.value as String;
           final isBusiness = plan.toLowerCase().contains('empresarial');
@@ -104,76 +190,119 @@ class _SubscriberPlutoGridState extends State<SubscriberPlutoGrid> {
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             alignment: Alignment.centerLeft,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: isBusiness
-                    ? theme.accent.withOpacity(0.15)
-                    : theme.secondary.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                plan,
-                style: TextStyle(
+            child: Row(
+              children: [
+                Icon(
+                  isBusiness ? Icons.business : Icons.home_outlined,
+                  size: 16,
                   color: isBusiness ? theme.accent : theme.secondary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
                 ),
-              ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: isBusiness
+                          ? theme.accent.withOpacity(0.15)
+                          : theme.secondary.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: isBusiness
+                            ? theme.accent.withOpacity(0.3)
+                            : theme.secondary.withOpacity(0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: Text(
+                      plan,
+                      style: TextStyle(
+                        color: isBusiness ? theme.accent : theme.secondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
             ),
           );
         },
       ),
 
-      // Cantidad de Devices
+      // Cantidad de Devices con icono
       PlutoColumn(
         title: 'Devices',
         field: 'deviceCount',
         type: PlutoColumnType.number(),
-        width: 90,
+        width: 110,
         renderer: (rendererContext) {
           final count = rendererContext.cell.value as int;
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             alignment: Alignment.center,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: count > 0
-                    ? theme.primary.withOpacity(0.1)
-                    : theme.neutral.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                '$count',
-                style: TextStyle(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.devices_other,
+                  size: 16,
                   color: count > 0 ? theme.primary : theme.neutral,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
                 ),
-              ),
+                const SizedBox(width: 6),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: count > 0
+                        ? theme.primary.withOpacity(0.1)
+                        : theme.neutral.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '$count',
+                    style: TextStyle(
+                      color: count > 0 ? theme.primary : theme.neutral,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ],
             ),
           );
         },
       ),
 
-      // Límite de Ancho de Banda
+      // Límite de Ancho de Banda con icono
       PlutoColumn(
         title: 'Límite BW',
         field: 'bandwidthLimit',
         type: PlutoColumnType.number(),
-        width: 110,
+        width: 130,
         renderer: (rendererContext) {
           final limit = rendererContext.cell.value as int;
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             alignment: Alignment.centerRight,
-            child: Text(
-              '${limit} Mbps',
-              style: TextStyle(
-                color: theme.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.speed,
+                  size: 16,
+                  color: theme.warning,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '${limit} Mbps',
+                  style: TextStyle(
+                    color: theme.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           );
         },
@@ -243,12 +372,12 @@ class _SubscriberPlutoGridState extends State<SubscriberPlutoGrid> {
         },
       ),
 
-      // Acciones
+      // Acciones con botones profesionales
       PlutoColumn(
         title: 'Acciones',
         field: 'actions',
         type: PlutoColumnType.text(),
-        width: 160,
+        width: 180,
         renderer: (rendererContext) {
           final subscriber =
               rendererContext.row.cells['_objeto']!.value as Subscriber;
@@ -258,32 +387,58 @@ class _SubscriberPlutoGridState extends State<SubscriberPlutoGrid> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // View Details
-                IconButton(
-                  onPressed: () => _handleViewDetails(subscriber),
-                  icon: Icon(Icons.visibility, color: theme.primary, size: 20),
-                  tooltip: 'Ver Detalles',
-                  padding: EdgeInsets.zero,
-                  constraints:
-                      const BoxConstraints(minWidth: 36, minHeight: 36),
+                // View Details con tooltip mejorado
+                Tooltip(
+                  message: 'Ver Detalles',
+                  child: InkWell(
+                    onTap: () => _handleViewDetails(subscriber),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: theme.primary.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(Icons.visibility_outlined,
+                          color: theme.primary, size: 18),
+                    ),
+                  ),
                 ),
-                // Edit
-                IconButton(
-                  onPressed: () => _handleEdit(subscriber),
-                  icon: Icon(Icons.edit, color: theme.primary, size: 20),
-                  tooltip: 'Editar',
-                  padding: EdgeInsets.zero,
-                  constraints:
-                      const BoxConstraints(minWidth: 36, minHeight: 36),
+                const SizedBox(width: 6),
+                // Edit con tooltip mejorado
+                Tooltip(
+                  message: 'Editar Suscriptor',
+                  child: InkWell(
+                    onTap: () => _handleEdit(subscriber),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: theme.secondary.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(Icons.edit_outlined,
+                          color: theme.secondary, size: 18),
+                    ),
+                  ),
                 ),
-                // Delete
-                IconButton(
-                  onPressed: () => _handleDelete(subscriber),
-                  icon: Icon(Icons.delete, color: theme.error, size: 20),
-                  tooltip: 'Eliminar',
-                  padding: EdgeInsets.zero,
-                  constraints:
-                      const BoxConstraints(minWidth: 36, minHeight: 36),
+                const SizedBox(width: 6),
+                // Delete con tooltip mejorado
+                Tooltip(
+                  message: 'Eliminar Suscriptor',
+                  child: InkWell(
+                    onTap: () => _handleDelete(subscriber),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: theme.error.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(Icons.delete_outline,
+                          color: theme.error, size: 18),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -370,8 +525,26 @@ class _SubscriberPlutoGridState extends State<SubscriberPlutoGrid> {
     final themeMode = Theme.of(context).brightness;
     final subscriberProvider = context.watch<SubscriberProvider>();
 
+    // Filtrar rows según searchQuery
+    final filteredRows = widget.searchQuery.isEmpty
+        ? subscriberProvider.subscriberRows
+        : subscriberProvider.subscriberRows.where((row) {
+            final name =
+                row.cells['name']?.value.toString().toLowerCase() ?? '';
+            final email =
+                row.cells['email']?.value.toString().toLowerCase() ?? '';
+            final phone =
+                row.cells['phone']?.value.toString().toLowerCase() ?? '';
+            final query = widget.searchQuery.toLowerCase();
+
+            return name.contains(query) ||
+                email.contains(query) ||
+                phone.contains(query);
+          }).toList();
+
     return Container(
-      key: ValueKey(themeMode), // Forzar rebuild en cambio de tema
+      key: ValueKey(
+          '${themeMode}_${widget.searchQuery}'), // Reactividad para tema y búsqueda
       decoration: BoxDecoration(
         color: theme.surface,
         borderRadius: BorderRadius.circular(12),
@@ -388,7 +561,7 @@ class _SubscriberPlutoGridState extends State<SubscriberPlutoGrid> {
         borderRadius: BorderRadius.circular(12),
         child: PlutoGrid(
           columns: _buildColumns(theme, subscriberProvider),
-          rows: subscriberProvider.subscriberRows,
+          rows: filteredRows, // Usar rows filtradas
           onLoaded: (PlutoGridOnLoadedEvent event) {
             stateManager = event.stateManager;
             stateManager!.setShowColumnFilter(true);
@@ -408,6 +581,7 @@ class _SubscriberPlutoGridState extends State<SubscriberPlutoGrid> {
               inactivatedBorderColor: theme.border,
               iconColor: theme.textSecondary,
               disabledIconColor: theme.textDisabled,
+              rowHeight: 75,
               columnTextStyle: TextStyle(
                 color: theme.textPrimary,
                 fontWeight: FontWeight.w600,

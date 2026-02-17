@@ -36,17 +36,13 @@ class Sidebar extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             child: Column(
               children: [
-                Container(
-                  width: 50,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF3B82F6), // Primary blue
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.hub_outlined,
-                    color: Colors.white,
-                    size: 30,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.asset(
+                    './images/favicon.png',
+                    width: 50,
+                    height: 50,
+                    fit: BoxFit.cover,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -188,34 +184,48 @@ class Sidebar extends StatelessWidget {
                 onTap: () async {
                   final uri = Uri.parse('https://cbluna.com/');
                   if (await canLaunchUrl(uri)) {
-                    await launchUrl(uri, mode: LaunchMode.platformDefault);
+                    await launchUrl(
+                      uri,
+                      webOnlyWindowName: '_self',
+                    );
                   }
                 },
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                   decoration: BoxDecoration(
-                    border: Border.all(
-                      color: const Color(0xFFDC2626), // Error red
-                      width: 1.5,
+                    gradient: const LinearGradient(
+                      colors: [
+                        Color(0xFF3B82F6), // Primary blue
+                        Color(0xFF06B6D4), // Secondary cyan
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(8),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF3B82F6).withOpacity(0.4),
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
                         Icons.exit_to_app,
-                        color: Color(0xFFDC2626),
+                        color: Colors.white,
                         size: 20,
                       ),
                       SizedBox(width: 8),
                       Text(
                         'Salir de la Demo',
                         style: TextStyle(
-                          color: Color(0xFFDC2626),
+                          color: Colors.white,
                           fontSize: 14,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],

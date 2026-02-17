@@ -54,7 +54,7 @@ class HealthScoreChart extends StatelessWidget {
 
           // Chart
           SizedBox(
-            height: 250,
+            height: 400,
             child: metrics.isEmpty
                 ? Center(
                     child: Text(

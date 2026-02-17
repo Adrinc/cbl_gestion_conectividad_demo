@@ -27,12 +27,70 @@ class SubscribersPage extends StatefulWidget {
 
 class _SubscribersPageState extends State<SubscribersPage> {
   String _selectedStatusFilter = 'all'; // all, active, suspended, limited
+  String _searchQuery = ''; // Para buscador desktop
 
   void _showAddSubscriberDialog() {
     showDialog(
       context: context,
       builder: (context) => const SubscriberFormDialog(),
     );
+  }
+
+  Future<void> _exportToCSV() async {
+    try {
+      final subscriberProvider =
+          Provider.of<SubscriberProvider>(context, listen: false);
+      final subscribers = subscriberProvider.subscribers;
+
+      // Simular generación de CSV
+      StringBuffer csv = StringBuffer();
+      csv.writeln(
+          'Nombre,Email,Teléfono,Plan de Servicio,Cantidad Devices,Límite BW (Mbps),Estado,Dirección');
+
+      for (var subscriber in subscribers) {
+        csv.writeln(
+          '"${subscriber.name}",${subscriber.email},${subscriber.phone},"${subscriber.servicePlan}",${subscriber.deviceIds.length},${subscriber.bandwidthLimit},${subscriber.accountStatus},"${subscriber.billingAddress ?? 'N/A'}"',
+        );
+      }
+
+      // Simular descarga (en una app real, aquí se descargaría el archivo)
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      if (!mounted) return;
+
+      // Mostrar toast de éxito
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              Icon(Icons.check_circle, color: Colors.white),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'CSV exportado exitosamente (${subscribers.length} registros)',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: const Color(0xFF059669),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error al exportar: $e'),
+          backgroundColor: const Color(0xFFDC2626),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   Widget _buildMobileCardList(
@@ -244,36 +302,60 @@ class _SubscribersPageState extends State<SubscribersPage> {
               ),
               const Spacer(),
               if (!isMobile)
-                OutlinedButton.icon(
-                  onPressed: () {
-                    showDialog(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        title: const Text('Exportar CSV'),
-                        content: const Text(
-                          'En una aplicación real, esta función exportaría los datos de suscriptores a un archivo CSV.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            child: const Text('Entendido'),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.file_download, size: 18),
+                ElevatedButton.icon(
+                  onPressed: _exportToCSV,
+                  icon: const Icon(Icons.download, size: 18),
                   label: const Text('Exportar CSV'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: theme.secondary,
-                    side: BorderSide(color: theme.secondary),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.secondary,
+                    foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                         horizontal: 20, vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    elevation: 2,
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 16),
+
+          // Buscador Desktop
+          if (!isMobile)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: TextField(
+                onChanged: (value) {
+                  setState(() => _searchQuery = value.toLowerCase());
+                },
+                decoration: InputDecoration(
+                  hintText: 'Buscar por nombre, email o teléfono...',
+                  prefixIcon:
+                      Icon(Icons.search, color: theme.secondary, size: 22),
+                  filled: true,
+                  fillColor: theme.surface,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: theme.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: theme.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: theme.primary, width: 2),
+                  ),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                ),
+                style: TextStyle(
+                  color: theme.textPrimary,
+                  fontSize: 14,
+                ),
+              ),
+            ),
 
           // Mobile Filters
           if (isMobile)
@@ -310,7 +392,7 @@ class _SubscribersPageState extends State<SubscribersPage> {
                       subscriberProvider.subscribers,
                       theme,
                     )
-                  : const SubscriberPlutoGrid(),
+                  : SubscriberPlutoGrid(searchQuery: _searchQuery),
             ),
           ),
         ],

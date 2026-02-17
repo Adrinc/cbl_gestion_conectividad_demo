@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pluto_grid/pluto_grid.dart';
 import 'package:uyfi_network_intelligence/data/mock_data.dart';
 import 'package:uyfi_network_intelligence/models/models.dart';
 
@@ -7,6 +8,7 @@ import 'package:uyfi_network_intelligence/models/models.dart';
 class QoSProfileProvider extends ChangeNotifier {
   List<QoSProfile> _profiles = [];
   List<Device> _devices = [];
+  List<PlutoRow> profileRows = []; // Rows para PlutoGrid
 
   // Filtros
   String _tierFilter = 'all'; // 'all', 'residential', 'business'
@@ -54,10 +56,37 @@ class QoSProfileProvider extends ChangeNotifier {
     });
   }
 
+  /// Construir rows para PlutoGrid
+  void _buildProfileRows() {
+    profileRows.clear();
+
+    for (QoSProfile profile in _profiles) {
+      // Contar devices usando este profile
+      final deviceCount =
+          _devices.where((d) => d.qosProfileId == profile.id).length;
+
+      profileRows.add(PlutoRow(cells: {
+        'id': PlutoCell(value: profile.id),
+        'name': PlutoCell(value: profile.name),
+        'tier': PlutoCell(value: profile.tier),
+        'downloadLimit': PlutoCell(value: profile.downloadLimit),
+        'uploadLimit': PlutoCell(value: profile.uploadLimit),
+        'priority': PlutoCell(value: profile.priority),
+        'maxDevices': PlutoCell(value: profile.maxDevices),
+        'trafficShaping': PlutoCell(value: profile.trafficShaping),
+        'deviceCount': PlutoCell(value: deviceCount),
+        'description': PlutoCell(value: profile.description ?? ''),
+        'acciones': PlutoCell(value: ''), // Placeholder para botones
+        '_objeto': PlutoCell(value: profile), // QoSProfile completo (hidden)
+      }));
+    }
+  }
+
   /// Inicializar provider cargando datos desde MockData
   Future<void> initialize() async {
     _profiles = List.from(MockData.qosProfiles);
     _devices = List.from(MockData.devices);
+    _buildProfileRows();
     notifyListeners();
   }
 
@@ -70,6 +99,7 @@ class QoSProfileProvider extends ChangeNotifier {
   /// Agregar nuevo profile
   Future<void> addProfile(QoSProfile profile) async {
     _profiles.add(profile);
+    _buildProfileRows();
     notifyListeners();
   }
 
@@ -78,6 +108,7 @@ class QoSProfileProvider extends ChangeNotifier {
     final index = _profiles.indexWhere((p) => p.id == id);
     if (index != -1) {
       _profiles[index] = updatedProfile;
+      _buildProfileRows();
       notifyListeners();
     }
   }
@@ -93,6 +124,7 @@ class QoSProfileProvider extends ChangeNotifier {
     }
 
     _profiles.removeWhere((p) => p.id == id);
+    _buildProfileRows();
     notifyListeners();
   }
 
