@@ -37,9 +37,9 @@ class Sidebar extends StatelessWidget {
             child: Column(
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   child: Image.asset(
-                    './images/favicon.png',
+                    'assets/images/favicon.png',
                     width: 50,
                     height: 50,
                     fit: BoxFit.cover,

@@ -24,30 +24,30 @@ class MobileNavbar extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   child: Image.asset(
-                    './images/favicon.png',
-                    width: 60,
-                    height: 60,
+                    'assets/images/favicon.png',
+                    width: 50,
+                    height: 50,
                     fit: BoxFit.cover,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 const Text(
                   'UYFI',
                   style: TextStyle(
                     color: Color(0xFFF1F5F9), // Text primary light
-                    fontSize: 28,
+                    fontSize: 24,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.5,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 const Text(
                   'Network Intelligence',
                   style: TextStyle(
                     color: Color(0xFF94A3B8), // Text secondary
-                    fontSize: 14,
+                    fontSize: 12,
                     letterSpacing: 0.5,
                   ),
                 ),
