@@ -167,8 +167,8 @@ class DeviceProvider extends ChangeNotifier {
       _buildDeviceRows();
       notifyListeners();
 
-      // Simular reinicio (30 segundos)
-      await Future.delayed(const Duration(seconds: 30));
+      // Simular reinicio (10 segundos para demo)
+      await Future.delayed(const Duration(seconds: 10));
 
       // Volver a online
       final currentIndex = _devices.indexWhere((d) => d.id == id);

@@ -23,7 +23,13 @@ class _NetworkMapPageState extends State<NetworkMapPage>
   final MapController _mapController = MapController();
   Device? _selectedDevice;
   String? _selectedLocationId;
-  Set<String> _statusFilters = {'online', 'offline', 'degraded', 'suspended'};
+  Set<String> _statusFilters = {
+    'online',
+    'offline',
+    'degraded',
+    'suspended',
+    'rebooting'
+  };
   bool _showHeatmap = false;
   double _currentZoom = 6.0;
 

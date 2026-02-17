@@ -168,8 +168,54 @@ class _IndividualDeviceMarker extends StatefulWidget {
       _IndividualDeviceMarkerState();
 }
 
-class _IndividualDeviceMarkerState extends State<_IndividualDeviceMarker> {
+class _IndividualDeviceMarkerState extends State<_IndividualDeviceMarker>
+    with SingleTickerProviderStateMixin {
   bool _isHovered = false;
+  late AnimationController _pulseController;
+  late Animation<double> _pulseAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    );
+
+    _pulseAnimation = Tween<double>(begin: 1.0, end: 1.3).animate(
+      CurvedAnimation(
+        parent: _pulseController,
+        curve: Curves.easeInOut,
+      ),
+    );
+
+    // Iniciar animación si está rebooting
+    if (widget.device.status.toLowerCase() == 'rebooting') {
+      _pulseController.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void didUpdateWidget(_IndividualDeviceMarker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Controlar animación según el estado
+    if (widget.device.status.toLowerCase() == 'rebooting') {
+      if (!_pulseController.isAnimating) {
+        _pulseController.repeat(reverse: true);
+      }
+    } else {
+      if (_pulseController.isAnimating) {
+        _pulseController.stop();
+        _pulseController.reset();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
+  }
 
   Color _getStatusColor(String status) {
     switch (status) {
@@ -201,6 +247,115 @@ class _IndividualDeviceMarkerState extends State<_IndividualDeviceMarker> {
     final status = widget.device.status.toLowerCase();
     final markerColor = _getStatusColor(status);
     final icon = _getDeviceIcon(widget.device.model);
+    final isRebooting = status == 'rebooting';
+
+    Widget markerContent = Stack(
+      alignment: Alignment.center,
+      children: [
+        // Halo exterior (glow effect) - con pulso si está rebooting
+        if (isRebooting)
+          AnimatedBuilder(
+            animation: _pulseAnimation,
+            builder: (context, child) {
+              return Container(
+                width: 48 * _pulseAnimation.value,
+                height: 48 * _pulseAnimation.value,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: markerColor.withOpacity(0.3 / _pulseAnimation.value),
+                  boxShadow: [
+                    BoxShadow(
+                      color: markerColor.withOpacity(0.5),
+                      blurRadius: 20 * _pulseAnimation.value,
+                      spreadRadius: 4 * _pulseAnimation.value,
+                    ),
+                  ],
+                ),
+              );
+            },
+          )
+        else
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: markerColor.withOpacity(_isHovered ? 0.3 : 0.2),
+              boxShadow: [
+                BoxShadow(
+                  color: markerColor.withOpacity(_isHovered ? 0.6 : 0.4),
+                  blurRadius: _isHovered ? 16 : 12,
+                  spreadRadius: _isHovered ? 3 : 2,
+                ),
+              ],
+            ),
+          ),
+        // Círculo principal con rotación si está rebooting
+        if (isRebooting)
+          AnimatedBuilder(
+            animation: _pulseController,
+            builder: (context, child) {
+              return Transform.rotate(
+                angle: _pulseController.value * 2 * 3.14159,
+                child: child,
+              );
+            },
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                border: Border.all(
+                  color: markerColor,
+                  width: 3,
+                ),
+              ),
+              child: Icon(
+                Icons.refresh,
+                color: markerColor,
+                size: 20,
+              ),
+            ),
+          )
+        else
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+              border: Border.all(
+                color: markerColor,
+                width: _isHovered ? 4 : 3,
+              ),
+            ),
+            child: Icon(
+              icon,
+              color: markerColor,
+              size: _isHovered ? 20 : 18,
+            ),
+          ),
+        // Indicador de status (punto pequeño)
+        if (status == 'online' && !isRebooting)
+          Positioned(
+            top: 2,
+            right: 2,
+            child: Container(
+              width: _isHovered ? 12 : 10,
+              height: _isHovered ? 12 : 10,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: markerColor,
+                border: Border.all(
+                  color: Colors.white,
+                  width: 2,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
@@ -212,63 +367,7 @@ class _IndividualDeviceMarkerState extends State<_IndividualDeviceMarker> {
           scale: _isHovered ? 1.15 : 1.0,
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              // Halo exterior (glow effect)
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: markerColor.withOpacity(_isHovered ? 0.3 : 0.2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: markerColor.withOpacity(_isHovered ? 0.6 : 0.4),
-                      blurRadius: _isHovered ? 16 : 12,
-                      spreadRadius: _isHovered ? 3 : 2,
-                    ),
-                  ],
-                ),
-              ),
-              // Círculo principal
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white,
-                  border: Border.all(
-                    color: markerColor,
-                    width: _isHovered ? 4 : 3,
-                  ),
-                ),
-                child: Icon(
-                  icon,
-                  color: markerColor,
-                  size: _isHovered ? 20 : 18,
-                ),
-              ),
-              // Indicador de status (punto pequeño)
-              if (status == 'online')
-                Positioned(
-                  top: 2,
-                  right: 2,
-                  child: Container(
-                    width: _isHovered ? 12 : 10,
-                    height: _isHovered ? 12 : 10,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: markerColor,
-                      border: Border.all(
-                        color: Colors.white,
-                        width: 2,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          child: markerContent,
         ),
       ),
     );
